@@ -1,0 +1,2346 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="auto">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>旅行管理 · Trip Planner</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f2f7f8;--surface:#ffffff;--surface-2:#e6f0f2;--text:#0f2229;--muted:#46606a;--border:#c4d5db;
+  --primary:#0b6e69;--primary-hover:#085752;--on-primary:#ffffff;--primary-soft:#d5efec;
+  --accent:#0e5a73;--ok:#14612f;--ok-bg:#e3f6e8;--ok-border:#3fa35f;
+  --warn:#8a3b0a;--warn-bg:#fff4d6;--warn-border:#e0a100;
+  --danger:#a8231a;--danger-bg:#fdeceb;--info-bg:#e2f1fb;
+  --focus:#d97706;--shadow:0 1px 2px rgba(15,34,41,.06),0 4px 12px rgba(15,34,41,.06);
+  --radius:14px;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0b171d;--surface:#122530;--surface-2:#1a3340;--text:#e9f4f7;--muted:#a9c2cb;--border:#2d4b58;
+  --primary:#34b8ad;--primary-hover:#4fd0c4;--on-primary:#03201d;--primary-soft:#123c3a;
+  --accent:#8fd8f5;--ok:#8ee6a8;--ok-bg:#123222;--ok-border:#3fa35f;
+  --warn:#ffd27a;--warn-bg:#3a2b08;--warn-border:#c98b00;
+  --danger:#ff9d94;--danger-bg:#3d1613;--info-bg:#10303f;
+  --focus:#fbbf24;--shadow:none;
+}
+@media (prefers-color-scheme:dark){
+  :root[data-theme="auto"]{
+    color-scheme:dark;
+    --bg:#0b171d;--surface:#122530;--surface-2:#1a3340;--text:#e9f4f7;--muted:#a9c2cb;--border:#2d4b58;
+    --primary:#34b8ad;--primary-hover:#4fd0c4;--on-primary:#03201d;--primary-soft:#123c3a;
+    --accent:#8fd8f5;--ok:#8ee6a8;--ok-bg:#123222;--ok-border:#3fa35f;
+    --warn:#ffd27a;--warn-bg:#3a2b08;--warn-border:#c98b00;
+    --danger:#ff9d94;--danger-bg:#3d1613;--info-bg:#10303f;
+    --focus:#fbbf24;--shadow:none;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-size:17px;line-height:1.55;overflow-x:hidden;overflow-wrap:anywhere}
+svg{max-width:100%}
+h1,h2,h3,h4{line-height:1.3}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip-link{position:absolute;left:8px;top:-80px;z-index:500;background:var(--surface);color:var(--text);padding:10px 14px;border-radius:10px;border:2px solid var(--primary);font-weight:700}
+.skip-link:focus{top:8px}
+
+/* Header */
+.app-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));background:var(--primary);color:var(--on-primary)}
+.app-title{margin:0;font-size:1.2rem;font-weight:800;min-width:0}
+.header-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.lang-switch{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.18);border:2px solid currentColor}
+.lang-switch button,.theme-btn{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:inherit;font:inherit;font-weight:700;min-height:44px;min-width:44px;padding:6px 12px;border-radius:999px;cursor:pointer}
+.lang-switch button[aria-pressed="true"]{background:var(--surface);color:var(--text)}
+.lang-sep{font-weight:700;opacity:.85}
+.theme-btn{border:2px solid currentColor;font-size:.92rem}
+
+/* Navigation: bottom bar on phones, top bar on large screens */
+.main-nav{position:fixed;left:0;right:0;bottom:0;z-index:60;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--surface);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -2px 10px rgba(0,0,0,.08)}
+.nav-btn{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:var(--muted);font:inherit;font-size:.8rem;line-height:1.15;min-width:0;min-height:62px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
+.nav-btn .nav-icon{display:inline-flex;width:26px;height:26px}
+.nav-btn .nav-icon svg{width:26px;height:26px}
+.nav-btn .nav-short{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav-btn .nav-full{display:none}
+.nav-btn[aria-current="page"]{color:var(--primary);background:var(--primary-soft);font-weight:800}
+@media (min-width:900px){
+  .main-nav{position:static;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:8px 12px;border-top:0;border-bottom:1px solid var(--border);box-shadow:none}
+  .nav-btn{flex-direction:row;font-size:1rem;min-height:48px;padding:8px 14px;border-radius:10px;gap:8px}
+  .nav-btn .nav-icon,.nav-btn .nav-icon svg{width:22px;height:22px}
+  .nav-btn .nav-short{display:none}
+  .nav-btn .nav-full{display:inline}
+}
+
+/* Layout */
+main{display:block;max-width:1180px;margin:0 auto;padding:12px 12px calc(100px + env(safe-area-inset-bottom))}
+main:focus{outline:none}
+@media (min-width:900px){main{padding:20px 24px 48px}}
+.page-title{margin:6px 0 14px;font-size:1.55rem;font-weight:800}
+.page-title .secondary{font-size:1rem}
+.secondary{display:block;color:var(--muted);font-size:.9em;font-weight:500}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin:0 0 14px;min-width:0}
+.card-title{margin:0 0 12px;font-size:1.2rem;font-weight:800}
+.card-title .secondary{display:inline;margin-left:8px;font-size:.85em}
+.hero{border-top:6px solid var(--primary)}
+.hero-title{margin:0 0 8px;font-size:1.35rem;font-weight:800}
+.card-warn{background:var(--warn-bg);border-color:var(--warn-border);border-left:6px solid var(--warn-border)}
+.grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);margin:0 0 14px}
+.grid>.card{margin:0}
+@media (min-width:720px){.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1080px){.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.plain-list{margin:0;padding-left:1.2em}
+.plain-list li{margin:6px 0}
+.info-list{margin:0 0 14px;padding-left:1.2em}
+.info-list li{margin:4px 0}
+.empty{color:var(--muted);margin:8px 0;padding:16px;border:2px dashed var(--border);border-radius:12px;text-align:center;font-weight:600}
+.muted{color:var(--muted)}
+.pre{white-space:pre-wrap}
+.secondary-wrap{display:block}
+.file-input{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
+.notice{padding:12px 14px;border-radius:12px;border:1px solid var(--warn-border);border-left:6px solid var(--warn-border);background:var(--warn-bg);color:var(--text);margin:0 0 14px;font-weight:600}
+
+/* Buttons */
+.btn{appearance:none;-webkit-appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;min-width:44px;padding:8px 18px;border-radius:10px;border:2px solid var(--primary);background:var(--primary);color:var(--on-primary);font:inherit;font-weight:700;line-height:1.2;text-align:center;text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--primary-hover);border-color:var(--primary-hover)}
+.btn-secondary{background:transparent;color:var(--primary)}
+.btn-secondary:hover{background:var(--primary-soft);color:var(--primary)}
+.btn-danger{background:transparent;color:var(--danger);border-color:var(--danger)}
+.btn-danger:hover{background:var(--danger-bg);border-color:var(--danger)}
+.btn-sm{min-height:44px;padding:6px 14px;font-size:.95rem}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.actions:empty{display:none}
+
+/* Toolbar */
+.toolbar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin:0 0 14px;padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)}
+.toolbar .field{flex:1 1 200px;min-width:0}
+.toolbar .btn{flex:0 0 auto}
+.seg{display:inline-flex;flex-wrap:wrap;border:2px solid var(--primary);border-radius:12px;overflow:hidden;max-width:100%}
+.seg button{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:var(--primary);font:inherit;font-weight:700;min-height:44px;padding:8px 14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--primary);color:var(--on-primary)}
+
+/* Checkboxes */
+input[type="checkbox"]{width:28px;height:28px;margin:0;flex:0 0 auto;accent-color:var(--primary);cursor:pointer}
+.check-row{display:inline-flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-weight:700}
+.check-row.block{display:flex;align-items:flex-start;width:100%}
+.check-row.block input{margin-top:2px}
+.status-row{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:8px}
+
+/* Items */
+.item{position:relative;background:var(--surface);border:1px solid var(--border);border-left:6px solid var(--primary);border-radius:12px;padding:12px 14px;margin:0 0 12px;min-width:0}
+.item.is-done{background:var(--ok-bg);border-left-color:var(--ok-border)}
+.item.is-alt{border-style:dashed;border-left-style:solid;border-left-color:var(--warn-border)}
+.item.is-important{border-left-color:var(--warn-border)}
+.item-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}
+.time{font-weight:800;font-size:1.05rem;color:var(--accent)}
+.item-title{margin:6px 0;font-size:1.1rem;font-weight:800}
+.check-list{list-style:none;margin:0;padding:0}
+.check-item .check-text{font-weight:700}
+.check-item.is-done .check-text>span>span:first-child{text-decoration:line-through;text-decoration-thickness:2px}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:999px;font-size:.88rem;font-weight:700;background:var(--surface-2);color:var(--text);border:1px solid var(--border)}
+.badge.ok{background:var(--ok-bg);color:var(--ok);border-color:var(--ok-border)}
+.badge.warn{background:var(--warn-bg);color:var(--warn);border-color:var(--warn-border)}
+.badge.info{background:var(--info-bg);color:var(--accent);border-color:transparent}
+.badge.danger{background:var(--danger-bg);color:var(--danger);border-color:var(--danger)}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--primary-soft);color:var(--primary);font-weight:700;font-size:.9rem}
+.amount{font-size:1.2rem;font-weight:800}
+.dl{display:grid;grid-template-columns:minmax(6.5em,max-content) minmax(0,1fr);gap:6px 12px;margin:8px 0 0}
+.dl dt{color:var(--muted);font-weight:700}
+.dl dd{margin:0;min-width:0}
+@media (max-width:420px){.dl{grid-template-columns:minmax(0,1fr);gap:2px}.dl dd{margin-bottom:8px}}
+.day-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:22px 0 10px;padding:10px 14px;border-radius:12px;background:var(--primary-soft);font-size:1.1rem}
+.day-n{font-weight:800;color:var(--primary)}
+.day-date{font-weight:800}
+.day-date .secondary{display:inline;margin-left:8px}
+.day-cities{width:100%;color:var(--muted);font-size:.95rem;font-weight:600}
+
+/* Progress */
+.prog{margin:0 0 16px}
+.prog:last-child{margin-bottom:0}
+.prog-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;margin-bottom:6px;font-weight:700}
+.bar{height:16px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);overflow:hidden}
+.bar>span{display:block;height:100%;background:var(--primary);border-radius:999px}
+.bar.full>span{background:var(--ok-border)}
+.bar.over>span{background:var(--danger)}
+
+/* Summary & stats */
+.summary-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin:0 0 12px}
+.summary-box{background:var(--surface-2);border-radius:12px;padding:10px 12px;min-width:0}
+.summary-box .label{display:block;color:var(--muted);font-weight:700;font-size:.95rem}
+.summary-box .big-num{display:block;font-size:1.3rem;font-weight:800}
+.summary-box.over{background:var(--danger-bg);color:var(--danger)}
+.summary-box.over .label{color:var(--danger)}
+.stat-list{list-style:none;margin:0;padding:0}
+.stat-list li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.stat-list li:last-child{border-bottom:0}
+.stat-val{font-weight:800;text-align:right}
+.stat-val .secondary{font-weight:500}
+
+/* Forms */
+.form-grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:640px){.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.form-grid .wide{grid-column:1/-1}}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>label{font-weight:700}
+.field.check{flex-direction:row;align-items:center;gap:12px;min-height:44px}
+.field.check>label{cursor:pointer}
+input[type="text"],input[type="url"],input[type="tel"],input[type="date"],input[type="time"],input[type="search"],select,textarea{display:block;width:100%;max-width:100%;min-width:0;min-height:48px;padding:10px 12px;border:2px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;line-height:1.4}
+textarea{min-height:100px;resize:vertical}
+input[aria-invalid="true"],select[aria-invalid="true"],textarea[aria-invalid="true"]{border-color:var(--danger);background:var(--danger-bg)}
+.hint{font-size:.92rem;color:var(--muted)}
+.form-errors{border:2px solid var(--danger);background:var(--danger-bg);color:var(--danger);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-weight:700}
+.form-errors:empty{display:none}
+.form-errors ul{margin:6px 0 0;padding-left:1.2em}
+.form-errors p{margin:0}
+
+/* Dialog */
+dialog{border:0;padding:0;border-radius:16px;width:min(720px,calc(100vw - 16px));max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);background:var(--surface);color:var(--text);box-shadow:0 20px 50px rgba(0,0,0,.35);overflow:auto}
+dialog::backdrop{background:rgba(5,20,25,.6)}
+dialog.fallback[open]{position:fixed;top:8px;bottom:8px;left:0;right:0;margin:auto;z-index:400;display:block}
+.dialog-head{position:sticky;top:0;z-index:2;background:var(--surface);padding:14px 16px;border-bottom:1px solid var(--border)}
+.dialog-head h2{margin:0;font-size:1.25rem}
+.dialog-body{padding:16px}
+.dialog-actions{position:sticky;bottom:0;z-index:2;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;padding:12px 16px;padding-bottom:max(12px,env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--border)}
+
+/* Toast */
+.toast{position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:300;max-width:calc(100vw - 24px);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+@media (min-width:900px){.toast{bottom:24px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* Print */
+@media print{
+  :root,:root[data-theme="dark"],:root[data-theme="auto"]{
+    color-scheme:light;--bg:#fff;--surface:#fff;--surface-2:#eee;--text:#000;--muted:#333;--border:#999;
+    --primary:#000;--primary-soft:#eee;--accent:#000;--ok:#000;--ok-bg:#f3f3f3;--ok-border:#555;--warn:#000;--warn-bg:#f7f7f7;--warn-border:#777;--info-bg:#f3f3f3;--danger:#000;--danger-bg:#f3f3f3;--shadow:none;
+  }
+  body{background:#fff;color:#000;font-size:11pt}
+  .skip-link,.header-actions,.main-nav,.no-print,.item-actions,.toolbar,.toast,dialog,.btn{display:none!important}
+  .app-header{background:none;color:#000;padding:0 0 8px;border-bottom:2px solid #000}
+  main{padding:0;max-width:none}
+  .page,.page[hidden]{display:block!important}
+  .page+.page{break-before:page}
+  .card,.item,.day-head{break-inside:avoid;box-shadow:none}
+  .grid{display:block}
+  .grid>.card{margin-bottom:10px}
+  input[type="checkbox"]{width:16px;height:16px}
+}
+</style>
+</head>
+<body>
+<a class="skip-link" id="skipLink" href="#main">跳到主要内容</a>
+<header class="app-header">
+  <h1 class="app-title" id="appTitle">旅行管理</h1>
+  <div class="header-actions">
+    <div class="lang-switch" role="group" id="langGroup" aria-label="语言 / Language">
+      <button type="button" id="langZh" lang="zh-CN" data-fk="lang-zh" aria-pressed="true">中文</button>
+      <span class="lang-sep" aria-hidden="true">|</span>
+      <button type="button" id="langEn" lang="en" data-fk="lang-en" aria-pressed="false">English</button>
+    </div>
+    <button type="button" class="theme-btn" id="themeBtn" data-fk="theme">主题：自动</button>
+  </div>
+</header>
+<nav class="main-nav" id="mainNav" aria-label="主要栏目"></nav>
+<main id="main" tabindex="-1">
+  <noscript><p class="notice">此网页需要启用 JavaScript。This page needs JavaScript turned on.</p></noscript>
+  <section class="page" id="page-overview"></section>
+  <section class="page" id="page-itinerary" hidden></section>
+  <section class="page" id="page-checklist" hidden></section>
+  <section class="page" id="page-places" hidden></section>
+  <section class="page" id="page-bookings" hidden></section>
+  <section class="page" id="page-expenses" hidden></section>
+  <section class="page" id="page-notes" hidden></section>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<dialog id="formDialog" aria-labelledby="formTitle">
+  <form id="entityForm" novalidate>
+    <div class="dialog-head"><h2 id="formTitle"></h2></div>
+    <div class="dialog-body">
+      <div id="formErrors" class="form-errors" role="alert"></div>
+      <div id="formFields" class="form-grid"></div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-secondary" id="formCancel">取消</button>
+      <button type="submit" class="btn" id="formSave">保存</button>
+    </div>
+  </form>
+</dialog>
+<input type="file" id="importFile" class="file-input" accept="application/json,.json" tabindex="-1" aria-hidden="true">
+
+<script>
+(function () {
+  'use strict';
+
+  /* ===================== Constants ===================== */
+  const STORE_KEY = 'hnxa-trip-planner-v1';
+  const LANG_KEY = 'hnxa-trip-planner-lang';
+  const APP_ID = 'hnxa-trip-planner';
+  const MAX_AMOUNT = 100000000;
+  const MAX_ITEMS = 5000;
+  const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
+  const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+  const PAGES = ['overview', 'itinerary', 'checklist', 'places', 'bookings', 'expenses', 'notes'];
+  const KINDS = ['itinerary', 'checklist', 'places', 'bookings', 'expenses', 'notes'];
+  const CHECK_CATS = ['before', 'documents', 'clothing', 'medicine', 'electronics', 'payment', 'packing', 'during', 'food', 'places', 'visited', 'returning'];
+  const PRIORITIES = ['high', 'medium', 'low'];
+  const BOOK_STATUS = ['none', 'needed', 'booked', 'tbc'];
+  const PLACE_CATS = ['attraction', 'hotel', 'restaurant', 'station', 'airport', 'hospital', 'store', 'shopping', 'other'];
+  const BOOK_TYPES = ['flight', 'train', 'hotel', 'ticket', 'restaurant', 'insurance', 'sim', 'transfer', 'other'];
+  const EXP_CATS = ['flight', 'transport', 'hotel', 'ticket', 'food', 'guide', 'sim', 'insurance', 'shopping', 'other'];
+  const PAY_METHODS = ['cash', 'card', 'alipay', 'wechat', 'tng', 'other'];
+  const CURRENCIES = ['CNY', 'MYR'];
+  const NOTE_TYPES = ['daily', 'reminder', 'restaurant', 'attraction', 'todo', 'cost', 'shopping', 'emergency', 'other'];
+  const THEMES = ['auto', 'light', 'dark'];
+
+  /* ===================== Translations: key: [中文, English] ===================== */
+  const T = {
+    appTitle: ['旅行管理', 'Trip Planner'],
+    skip: ['跳到主要内容', 'Skip to main content'],
+    langGroup: ['语言 / Language', 'Language / 语言'],
+    themeToggle: ['切换颜色主题', 'Change colour theme'],
+    theme_auto: ['主题：自动', 'Theme: Auto'],
+    theme_light: ['主题：浅色', 'Theme: Light'],
+    theme_dark: ['主题：深色', 'Theme: Dark'],
+    navLabel: ['主要栏目', 'Main sections'],
+    nav_overview: ['总览', 'Overview'],
+    nav_itinerary: ['每日行程', 'Itinerary'],
+    nav_checklist: ['准备清单', 'Checklist'],
+    nav_places: ['地点与地图', 'Places'],
+    nav_bookings: ['预订与资料', 'Bookings & Documents'],
+    nav_expenses: ['开销', 'Expenses'],
+    nav_notes: ['旅行记录', 'Travel Notes'],
+    navs_overview: ['总览', 'Home'],
+    navs_itinerary: ['行程', 'Days'],
+    navs_checklist: ['清单', 'Check'],
+    navs_places: ['地点', 'Places'],
+    navs_bookings: ['预订', 'Book'],
+    navs_expenses: ['开销', 'Money'],
+    navs_notes: ['记录', 'Notes'],
+
+    btnEdit: ['编辑', 'Edit'],
+    btnDelete: ['删除', 'Delete'],
+    btnSave: ['保存', 'Save'],
+    btnCancel: ['取消', 'Cancel'],
+    btnOpenMap: ['打开地图', 'Open map'],
+    btnOpenWeb: ['官方网站', 'Website'],
+    btnOpenLink: ['打开链接', 'Open link'],
+    newTab: ['在新标签页打开', 'opens in a new tab'],
+    add_itinerary: ['＋ 新增行程', '+ Add a plan'],
+    add_checklist: ['＋ 新增清单项目', '+ Add an item'],
+    add_places: ['＋ 新增地点', '+ Add a place'],
+    add_bookings: ['＋ 新增预订', '+ Add a booking'],
+    add_expenses: ['＋ 新增开销', '+ Add spending'],
+    add_notes: ['＋ 新增记录', '+ Add a note'],
+    formAdd: ['新增', 'Add '],
+    formEdit: ['编辑', 'Edit '],
+    ent_trip: ['旅行资料', 'trip details'],
+    ent_itinerary: ['行程', 'plan'],
+    ent_checklist: ['清单项目', 'checklist item'],
+    ent_places: ['地点', 'place'],
+    ent_bookings: ['预订', 'booking'],
+    ent_expenses: ['开销', 'spending'],
+    ent_notes: ['记录', 'note'],
+
+    saved: ['已保存', 'Saved'],
+    deleted: ['已删除', 'Deleted'],
+    added: ['已新增', 'Added'],
+    exported: ['备份文件已下载', 'Backup file downloaded'],
+    imported: ['备份已导入', 'Backup imported'],
+    cleared: ['全部资料已清除', 'All data cleared'],
+    restored: ['已载入预设行程', 'Default plan loaded'],
+    cancelledAction: ['已取消，资料没有改变', 'Cancelled. Nothing changed.'],
+
+    confirmDelete: ['确定要删除这一项吗？删除后无法复原。', 'Delete this item? This cannot be undone.'],
+    confirmImport: ['导入会用备份文件取代目前所有资料。确定继续吗？', 'Importing will REPLACE all current data with the backup. Continue?'],
+    confirmClear1: ['确定要清除全部资料吗？建议先导出备份。', 'Clear ALL data? Please export a backup first.'],
+    confirmClear2: ['第二次确认：请输入 DELETE（大写英文）来清除全部资料。', 'Second check: type DELETE (capital letters) to clear all data.'],
+    confirmRestore: ['载入预设行程会取代目前所有资料。确定吗？', 'Loading the default plan will REPLACE all current data. Continue?'],
+    clearMismatch: ['输入不正确，资料没有被清除。', 'The text did not match. Nothing was cleared.'],
+
+    errFormTitle: ['请修正以下问题：', 'Please fix these problems:'],
+    errNameRequired: ['请填写中文或英文名称。', 'Please enter a Chinese or English name.'],
+    errTitleRequired: ['请填写标题。', 'Please enter a title.'],
+    errItemRequired: ['请填写项目名称。', 'Please enter what you paid for.'],
+    errTextRequired: ['请填写中文或英文说明。', 'Please enter a Chinese or English description.'],
+    errTimeOrder: ['结束时间不能早于开始时间。', 'End time cannot be earlier than start time.'],
+    errDateOrder: ['回程日期不能早于出发日期。', 'Return date cannot be earlier than departure date.'],
+    errDate: ['日期格式不正确。', 'The date is not valid.'],
+    errTime: ['时间格式不正确（例如 09:30）。', 'The time is not valid (example: 09:30).'],
+    errUrl: ['链接必须以 http:// 或 https:// 开头。', 'Links must start with http:// or https://.'],
+    errAmountRequired: ['请填写金额。', 'Please enter the amount.'],
+    errAmountNumber: ['金额只能是数字，例如 12.50。', 'The amount must be a number, for example 12.50.'],
+    errAmountNegative: ['金额不能是负数。', 'The amount cannot be negative.'],
+    errAmountZero: ['金额必须大于 0。', 'The amount must be more than 0.'],
+    errAmountLarge: ['金额太大，请检查（上限 100,000,000）。', 'The amount is too large. Please check (max 100,000,000).'],
+    errRate: ['汇率必须是大于 0 的数字，例如 0.60。', 'The exchange rate must be a number above 0, for example 0.60.'],
+    errBudget: ['预算必须是 0 或以上的数字。', 'The budget must be a number, 0 or more.'],
+    errSave: ['无法保存到浏览器（可能是无痕模式或空间不足）。请导出备份。', 'Could not save in this browser (private mode or storage full). Please export a backup.'],
+    errImportParse: ['文件不是有效的 JSON 格式，资料没有改变。', 'This file is not valid JSON. Nothing was changed.'],
+    errImportShape: ['文件内容不是本网页的备份格式，资料没有改变。', 'This file is not a backup from this page. Nothing was changed.'],
+    errImportRead: ['无法读取文件，资料没有改变。', 'Could not read the file. Nothing was changed.'],
+    errImportSize: ['文件太大（上限 5MB），资料没有改变。', 'The file is too large (max 5 MB). Nothing was changed.'],
+    storageWarn: ['注意：此浏览器无法长期保存资料（可能是无痕模式）。请经常导出备份。', 'Warning: this browser cannot keep your data (maybe private mode). Please export a backup often.'],
+
+    ov_dates: ['日期', 'Dates'],
+    ov_days: ['旅行天数', 'Length'],
+    ov_companions: ['同行者', 'Group members'],
+    ov_cities: ['前往城市', 'Cities'],
+    ov_flights: ['航班概要', 'Flights'],
+    ov_hotels: ['酒店概要', 'Hotels'],
+    ov_next: ['下一项行程', 'Next plan'],
+    ov_city: ['当前城市', 'Current city'],
+    ov_today: ['今天', 'Today'],
+    ov_now: ['现在', 'Right now'],
+    ov_progress: ['进度', 'Progress'],
+    ov_checkProgress: ['准备清单', 'Checklist'],
+    ov_itinProgress: ['已完成行程', 'Plans done'],
+    ov_placeProgress: ['已到访地点', 'Places visited'],
+    ov_budget: ['预算', 'Budget'],
+    ov_reminders: ['重要提醒', 'Important reminders'],
+    ov_emergency: ['紧急联系人', 'Emergency contacts'],
+    ov_editTrip: ['编辑旅行资料', 'Edit trip details'],
+    ov_data: ['资料与备份', 'Data & backup'],
+    notDeparted: ['尚未出发', 'Not started yet'],
+    tripEnded: ['旅程已结束', 'The trip has ended'],
+    noNext: ['没有待进行的行程', 'No upcoming plans'],
+    tbc: ['待确认', 'To be confirmed'],
+    emptyList: ['尚未填写', 'Nothing added yet'],
+    notBooked: ['待预订 / 未确认', 'Not booked / not confirmed'],
+    goItinerary: ['查看每日行程', 'See the itinerary'],
+    peopleCount: ['{n} 人', '{n} people'],
+    daysNights: ['{d} 天 {n} 晚', '{d} days, {n} nights'],
+    progressLine: ['已完成 {a} / {b} 项 · {p}%', '{a} of {b} done · {p}%'],
+    usedOf: ['已用 {a} / 预算 {b} · {p}%', 'Spent {a} of {b} · {p}%'],
+    spentOnly: ['已用 {a}（未设预算）', 'Spent {a} (no budget set)'],
+    dataInfo1: ['资料只储存在当前浏览器。', 'Your data is saved only in this browser.'],
+    dataInfo2: ['无痕模式可能不会长期保留资料。', 'Private / incognito mode may not keep your data.'],
+    dataInfo3: ['清除浏览器资料可能会删除记录。', 'Clearing browser data may delete your records.'],
+    dataInfo4: ['更换手机或电脑前，请先导出 JSON 备份。', 'Before changing phone or computer, export a JSON backup first.'],
+    dataInfo5: ['不同设备之间不会自动同步。', 'Different devices do NOT sync automatically.'],
+    btnExport: ['导出备份', 'Export backup'],
+    btnImport: ['导入备份', 'Import backup'],
+    btnPrint: ['打印 / 存成 PDF', 'Print / Save as PDF'],
+    btnClear: ['清除全部资料', 'Clear all data'],
+    btnRestore: ['重新载入预设行程', 'Reload the default plan'],
+    importSummary: ['备份内容：行程 {a} 项、清单 {b} 项、地点 {c} 个、预订 {d} 项、开销 {e} 笔、记录 {f} 条。', 'The backup has: {a} plans, {b} checklist items, {c} places, {d} bookings, {e} spending records, {f} notes.'],
+
+    it_filter: ['显示哪些行程', 'Which plans to show'],
+    it_showAll: ['显示全部', 'Show all'],
+    it_today: ['只显示今天', 'Today only'],
+    it_showAlt: ['显示备用方案', 'Show backup plans'],
+    it_noToday: ['今天没有行程：', 'No plans for today:'],
+    it_empty: ['还没有行程。请按「新增行程」。', 'No plans yet. Tap “Add a plan”.'],
+    dayN: ['第 {n} 天', 'Day {n}'],
+    noDate: ['未定日期', 'No date'],
+    dateTBC: ['日期待定', 'Date not set'],
+    timeTBC: ['时间待定', 'Time not set'],
+    badgeAlt: ['备用方案', 'Backup plan'],
+    visited: ['已完成', 'Visited'],
+
+    fDate: ['日期', 'Date'],
+    fStart: ['开始时间', 'Start time'],
+    fEnd: ['结束时间', 'End time'],
+    fCityZh: ['城市（中文）', 'City (Chinese)'],
+    fCityEn: ['城市（英文）', 'City (English)'],
+    fNameZh: ['中文名称', 'Chinese name'],
+    fNameEn: ['英文名称', 'English name'],
+    fAddress: ['地址', 'Address'],
+    fTransport: ['交通方式', 'Transport'],
+    fTravelTime: ['预计交通时间', 'Travel time'],
+    fStay: ['建议停留时间', 'Suggested stay'],
+    fHours: ['开放时间', 'Opening hours'],
+    fBooking: ['预约状态', 'Booking status'],
+    fCost: ['费用', 'Cost'],
+    fRef: ['预订号码', 'Booking number'],
+    fMapUrl: ['地图链接', 'Map link'],
+    fWebUrl: ['官方网站链接', 'Official website link'],
+    fNotesZh: ['中文备注', 'Notes in Chinese'],
+    fNotesEn: ['英文备注', 'Notes in English'],
+    fNotes: ['备注', 'Notes'],
+    fAlt: ['这是备用方案（例如雨天方案）', 'This is a backup plan (e.g. for rain)'],
+    fVisited: ['已完成 / 已到访', 'Done / Visited'],
+    urlHint: ['请贴上以 https:// 开头的链接（可留空）', 'Paste a link starting with https:// (optional)'],
+    hintOneName: ['中文或英文至少填一个', 'Fill in at least Chinese or English'],
+    bs_none: ['不需预约', 'No booking needed'],
+    bs_needed: ['需要预约 / 购票', 'Booking needed'],
+    bs_booked: ['已预约', 'Booked'],
+    bs_tbc: ['待确认', 'To be confirmed'],
+
+    ck_overall: ['整体完成率', 'Overall progress'],
+    ck_filter: ['显示分类', 'Show category'],
+    all: ['全部', 'All'],
+    ck_empty: ['这个分类还没有项目。', 'No items in this category yet.'],
+    fCategory: ['分类', 'Category'],
+    fPriority: ['重要程度', 'Importance'],
+    fTextZh: ['中文说明', 'Description in Chinese'],
+    fTextEn: ['英文说明', 'Description in English'],
+    fDue: ['截止日期', 'Due date'],
+    fDone: ['已完成', 'Done'],
+    pr_high: ['重要', 'High'],
+    pr_medium: ['一般', 'Medium'],
+    pr_low: ['次要', 'Low'],
+    due: ['截止：', 'Due: '],
+    overdue: ['已过期', 'Overdue'],
+    cat_before: ['出发前', 'Before Departure'],
+    cat_documents: ['证件', 'Documents'],
+    cat_clothing: ['衣物', 'Clothing'],
+    cat_medicine: ['药物', 'Medicine'],
+    cat_electronics: ['电子设备', 'Electronics'],
+    cat_payment: ['付款准备', 'Payment Setup'],
+    cat_packing: ['行李', 'Packing'],
+    cat_during: ['旅途中', 'During the Trip'],
+    cat_food: ['想吃的食物', 'Food to Try'],
+    cat_places: ['想去的地点', 'Places to Visit'],
+    cat_visited: ['已到访', 'Visited'],
+    cat_returning: ['回国前', 'Before Returning'],
+
+    pl_filterCat: ['分类', 'Category'],
+    pl_filterStatus: ['状态', 'Status'],
+    st_all: ['全部', 'All'],
+    st_want: ['想去', 'Want to go'],
+    st_visited: ['已去过', 'Been there'],
+    st_notVisited: ['还没去', 'Not yet'],
+    pl_empty: ['没有符合条件的地点。', 'No places match.'],
+    fCity: ['城市', 'City'],
+    fPhone: ['电话', 'Phone'],
+    fPlaceCost: ['预计费用', 'Estimated cost'],
+    fFood: ['推荐食物', 'Food to try'],
+    fTips: ['注意事项', 'Things to note'],
+    fWant: ['想去', 'Want to go'],
+    fBeen: ['已经去过', 'Been there'],
+    fRating: ['评分', 'Rating'],
+    fMyNotes: ['个人备注', 'My notes'],
+    rating0: ['未评分', 'Not rated'],
+    noMap: ['未填写地图链接', 'No map link yet'],
+    pc_attraction: ['景点', 'Sightseeing'],
+    pc_hotel: ['酒店', 'Hotel'],
+    pc_restaurant: ['餐厅', 'Restaurant'],
+    pc_station: ['火车站', 'Train station'],
+    pc_airport: ['机场', 'Airport'],
+    pc_hospital: ['医院', 'Hospital'],
+    pc_store: ['便利店', 'Convenience store'],
+    pc_shopping: ['购物地点', 'Shopping'],
+    pc_other: ['其他地点', 'Other'],
+
+    bk_privacy: ['资料只保存在当前浏览器。请不要保存密码、银行卡完整号码、CVV、安全码或支付验证码。', 'Data is saved only in this browser. Do NOT save passwords, full bank card numbers, CVV, security codes or payment verification codes.'],
+    bk_filter: ['类型', 'Type'],
+    bk_empty: ['没有符合条件的预订。', 'No bookings match.'],
+    fTitle: ['标题', 'Title'],
+    fType: ['类型', 'Type'],
+    fTime: ['时间', 'Time'],
+    fProvider: ['供应商', 'Provider'],
+    fContact: ['联系方式', 'Contact'],
+    fUrl: ['网页链接', 'Web link'],
+    fPaid: ['已经付款', 'Paid'],
+    fConfirmed: ['已经确认', 'Confirmed'],
+    fUsed: ['已经使用', 'Used'],
+    bt_flight: ['航班', 'Flight'],
+    bt_train: ['高铁 / 火车票', 'Train ticket'],
+    bt_hotel: ['酒店', 'Hotel'],
+    bt_ticket: ['景点门票', 'Attraction ticket'],
+    bt_restaurant: ['餐厅预订', 'Restaurant booking'],
+    bt_insurance: ['旅游保险', 'Travel insurance'],
+    bt_sim: ['SIM卡 / eSIM', 'SIM / eSIM'],
+    bt_transfer: ['机场接送 / 导游', 'Airport transfer / Guide'],
+    bt_other: ['其他预订', 'Other booking'],
+
+    ex_budgetCard: ['预算', 'Budget'],
+    fBudget: ['总预算（马来西亚令吉 MYR）', 'Total budget (Malaysian ringgit, MYR)'],
+    fRate: ['汇率：1 人民币 = ? 令吉', 'Exchange rate: 1 CNY = ? MYR'],
+    budgetHint: ['填 0 表示不设预算。', 'Enter 0 for no budget.'],
+    rateHint: ['请按银行汇率自行填写，网页不会上网查询。预设 0.60 只是示例。', 'Enter your bank’s rate yourself. This page never checks the internet. The default 0.60 is only an example.'],
+    btnSaveBudget: ['保存预算与汇率', 'Save budget and rate'],
+    rateLine: ['目前汇率：1 人民币 = {r} 令吉', 'Current rate: 1 CNY = {r} MYR'],
+    ex_total: ['总预算', 'Total budget'],
+    ex_used: ['已使用', 'Spent'],
+    ex_left: ['剩余', 'Left'],
+    ex_over: ['超出预算', 'Over budget by'],
+    ex_noBudget: ['尚未设置', 'Not set'],
+    ex_list: ['开销记录', 'Spending records'],
+    ex_empty: ['还没有开销记录。', 'No spending recorded yet.'],
+    ex_byCat: ['按类别统计', 'By category'],
+    ex_byPayer: ['按付款人统计', 'By person who paid'],
+    ex_byCur: ['按币种合计（原币）', 'Total by currency (as paid)'],
+    ex_stats: ['统计', 'Summary'],
+    fItem: ['项目名称', 'What was it for'],
+    fPayer: ['付款人', 'Paid by'],
+    fCurrency: ['币种', 'Currency'],
+    fAmount: ['金额', 'Amount'],
+    fMethod: ['付款方式', 'Payment method'],
+    amountHint: ['只填数字，例如 25 或 12.50', 'Numbers only, for example 25 or 12.50'],
+    unknownPayer: ['未填写', 'Not filled in'],
+    ec_flight: ['机票', 'Flights'],
+    ec_transport: ['交通', 'Transport'],
+    ec_hotel: ['住宿', 'Hotel'],
+    ec_ticket: ['门票', 'Tickets'],
+    ec_food: ['餐饮', 'Food'],
+    ec_guide: ['导游 / 包车', 'Guide / Driver'],
+    ec_sim: ['网络 / SIM', 'Phone data / SIM'],
+    ec_insurance: ['保险', 'Insurance'],
+    ec_shopping: ['购物', 'Shopping'],
+    ec_other: ['其他', 'Other'],
+    pm_cash: ['现金', 'Cash'],
+    pm_card: ['银行卡', 'Bank card'],
+    pm_alipay: ['支付宝', 'Alipay'],
+    pm_wechat: ['微信支付', 'WeChat Pay'],
+    pm_tng: ['Touch ’n Go', 'Touch ’n Go'],
+    pm_other: ['其他', 'Other'],
+    cur_CNY: ['CNY 人民币', 'CNY (Chinese yuan)'],
+    cur_MYR: ['MYR 马来西亚令吉', 'MYR (Malaysian ringgit)'],
+
+    nt_filterType: ['类型', 'Type'],
+    nt_search: ['搜索标题、内容或标签', 'Search title, text or tags'],
+    nt_importantOnly: ['只看重要', 'Important only'],
+    nt_empty: ['没有符合条件的记录。', 'No notes match.'],
+    fContent: ['内容', 'Content'],
+    fTags: ['标签（用逗号分隔）', 'Tags (separate with commas)'],
+    fImportant: ['标记为重要', 'Mark as important'],
+    important: ['重要', 'Important'],
+    ntp_daily: ['每日记录', 'Daily diary'],
+    ntp_reminder: ['重要提醒', 'Reminder'],
+    ntp_restaurant: ['餐厅评价', 'Restaurant review'],
+    ntp_attraction: ['景点评价', 'Sightseeing review'],
+    ntp_todo: ['待办事项', 'To-do'],
+    ntp_cost: ['费用备注', 'Money note'],
+    ntp_shopping: ['购物清单', 'Shopping list'],
+    ntp_emergency: ['紧急信息', 'Emergency info'],
+    ntp_other: ['其他', 'Other'],
+
+    fTripNameZh: ['旅行名称（中文）', 'Trip name (Chinese)'],
+    fTripNameEn: ['旅行名称（英文）', 'Trip name (English)'],
+    fStartDate: ['出发日期', 'Departure date'],
+    fEndDate: ['回程日期', 'Return date'],
+    fCompanions: ['同行者（每行一位）', 'Group members (one per line)'],
+    fCities: ['城市（每行一个）', 'Cities (one per line)'],
+    fRemZh: ['重要提醒（中文，每行一条）', 'Reminders in Chinese (one per line)'],
+    fRemEn: ['重要提醒（英文，每行一条）', 'Reminders in English (one per line)'],
+    fEmergency: ['紧急联系人（每行一位）', 'Emergency contacts (one per line)'],
+    requiredMark: ['（必填）', '(required)'],
+    noTitle: ['（未命名）', '(no name)']
+  };
+
+  /* ===================== State ===================== */
+  let lang = 'zh';
+  let state = null;
+  let storageOK = false;
+  let formCtx = null;
+  let pendingFocus = null;
+  let toastTimer = 0;
+  const missingKeys = new Set();
+  const ui = {
+    page: 'overview', itinToday: false, showAlt: true, checkCat: 'all', placeCat: 'all', placeStatus: 'all',
+    bookType: 'all', noteType: 'all', noteQuery: '', noteImportant: false, printMode: false
+  };
+
+  /* ===================== Small helpers ===================== */
+  function $(id) { return document.getElementById(id); }
+
+  function t(key) {
+    const v = T[key];
+    if (!v) {
+      missingKeys.add(key);
+      document.documentElement.setAttribute('data-i18n-missing', Array.from(missingKeys).join(','));
+      return key;
+    }
+    return lang === 'en' ? v[1] : v[0];
+  }
+  function tf(key, vars) {
+    let s = t(key);
+    Object.keys(vars || {}).forEach(function (k) { s = s.split('{' + k + '}').join(String(vars[k])); });
+    return s;
+  }
+  function both(key) {
+    const v = T[key];
+    return v ? v[0] + ' / ' + v[1] : key;
+  }
+  function otherLang() { return lang === 'en' ? 'zh' : 'en'; }
+  function langAttr(l) { return l === 'en' ? 'en' : 'zh-CN'; }
+  function pick(zh, en) { return lang === 'en' ? (en || zh || '') : (zh || en || ''); }
+
+  function h(tag, props) {
+    const el = document.createElement(tag);
+    if (props) {
+      Object.keys(props).forEach(function (k) {
+        const v = props[k];
+        if (v === null || v === undefined || v === false) return;
+        if (k === 'class') el.className = v;
+        else if (k === 'checked' || k === 'selected' || k === 'value') el[k] = v;
+        else if (k.slice(0, 2) === 'on' && typeof v === 'function') el.addEventListener(k.slice(2), v);
+        else el.setAttribute(k, v === true ? '' : String(v));
+      });
+    }
+    for (let i = 2; i < arguments.length; i++) appendKid(el, arguments[i]);
+    return el;
+  }
+  function appendKid(el, c) {
+    if (c === null || c === undefined || c === false || c === '') return;
+    if (Array.isArray(c)) { c.forEach(function (x) { appendKid(el, x); }); return; }
+    el.appendChild(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+  function cssEsc(s) {
+    if (window.CSS && typeof window.CSS.escape === 'function') return window.CSS.escape(s);
+    return String(s).replace(/[^a-zA-Z0-9_-]/g, '\\$&');
+  }
+
+  let uidCounter = 0;
+  function uid() {
+    uidCounter += 1;
+    return Date.now().toString(36) + '-' + uidCounter.toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+  }
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function todayISO() {
+    const d = new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  function parseISO(s) {
+    if (typeof s !== 'string') return null;
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+    if (!m) return null;
+    const y = Number(m[1]), mo = Number(m[2]), da = Number(m[3]);
+    if (y < 1900 || y > 2200) return null;
+    const d = new Date(y, mo - 1, da);
+    if (d.getFullYear() !== y || d.getMonth() !== mo - 1 || d.getDate() !== da) return null;
+    return d;
+  }
+  function fmtDate(s, l) {
+    const d = parseISO(s);
+    if (!d) return '';
+    const L = l || lang;
+    const wz = ['日', '一', '二', '三', '四', '五', '六'];
+    const we = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const me = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    if (L === 'en') return we[d.getDay()] + ', ' + d.getDate() + ' ' + me[d.getMonth()] + ' ' + d.getFullYear();
+    return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日（周' + wz[d.getDay()] + '）';
+  }
+  function daysBetween(a, b) {
+    const x = parseISO(a), y = parseISO(b);
+    if (!x || !y) return null;
+    return Math.round((y.getTime() - x.getTime()) / 86400000);
+  }
+  function dtOf(date, time) {
+    const d = parseISO(date);
+    if (!d) return null;
+    if (time && TIME_RE.test(time)) {
+      const parts = time.split(':');
+      d.setHours(Number(parts[0]), Number(parts[1]), 0, 0);
+    }
+    return d;
+  }
+  function safeUrl(u) {
+    if (typeof u !== 'string' || !u.trim()) return '';
+    try {
+      const x = new URL(u.trim());
+      return (x.protocol === 'http:' || x.protocol === 'https:') ? x.href : '';
+    } catch (e) {
+      return '';
+    }
+  }
+  function lines(s) {
+    return String(s || '').split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean);
+  }
+  function safeNum(n) { return (typeof n === 'number' && Number.isFinite(n)) ? n : 0; }
+  function fmtNum(n) {
+    return safeNum(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function fmtMoney(n, cur) { return (cur === 'CNY' ? 'RMB ' : 'RM ') + fmtNum(n); }
+  function pct(a, b) { return b > 0 ? Math.max(0, Math.min(100, Math.round((a / b) * 100))) : 0; }
+
+  function parseAmount(raw, allowZero) {
+    const s = String(raw === null || raw === undefined ? '' : raw).replace(/[,\s]/g, '');
+    if (s === '') return allowZero ? { value: 0 } : { error: 'errAmountRequired' };
+    if (s.charAt(0) === '-') return { error: 'errAmountNegative' };
+    if (!/^(\d+(\.\d+)?|\.\d+)$/.test(s)) return { error: 'errAmountNumber' };
+    const n = Number(s);
+    if (!Number.isFinite(n)) return { error: 'errAmountNumber' };
+    if (n > MAX_AMOUNT) return { error: 'errAmountLarge' };
+    const rounded = Math.round(n * 100) / 100;
+    if (rounded === 0 && !allowZero) return { error: 'errAmountZero' };
+    return { value: rounded };
+  }
+
+  /* ===================== Data schema & normalisation ===================== */
+  function en(list, def) { return { list: list, def: def }; }
+  const SCHEMA = {
+    itinerary: {
+      date: 'date', start: 'time', end: 'time', alt: 'bool', cityZh: 'str', cityEn: 'str', titleZh: 'str', titleEn: 'str',
+      address: 'str', transport: 'str', travelTime: 'str', stay: 'str', hours: 'str', booking: en(BOOK_STATUS, 'none'),
+      cost: 'str', ref: 'str', mapUrl: 'url', webUrl: 'url', notesZh: 'text', notesEn: 'text', visited: 'bool'
+    },
+    checklist: { cat: en(CHECK_CATS, 'before'), priority: en(PRIORITIES, 'medium'), textZh: 'str', textEn: 'str', due: 'date', notes: 'text', done: 'bool' },
+    places: {
+      nameZh: 'str', nameEn: 'str', cat: en(PLACE_CATS, 'attraction'), city: 'str', address: 'str', hours: 'str', phone: 'str',
+      cost: 'str', food: 'str', tips: 'text', mapUrl: 'url', want: 'bool', visited: 'bool', rating: 'rating', notes: 'text'
+    },
+    bookings: {
+      title: 'str', type: en(BOOK_TYPES, 'other'), date: 'date', time: 'time', provider: 'str', ref: 'str', address: 'str',
+      contact: 'str', url: 'url', notesZh: 'text', notesEn: 'text', paid: 'bool', confirmed: 'bool', used: 'bool'
+    },
+    expenses: {
+      date: 'date', item: 'str', cat: en(EXP_CATS, 'other'), city: 'str', payer: 'str', currency: en(CURRENCIES, 'CNY'),
+      amount: 'money', method: en(PAY_METHODS, 'cash'), notes: 'text'
+    },
+    notes: { date: 'date', type: en(NOTE_TYPES, 'daily'), title: 'str', content: 'long', tags: 'str', important: 'bool' }
+  };
+  const TRIP_SCHEMA = { nameZh: 'str', nameEn: 'str', start: 'date', end: 'date', companions: 'text', cities: 'text', remindersZh: 'text', remindersEn: 'text', emergency: 'text' };
+
+  function normField(spec, v) {
+    if (spec && typeof spec === 'object') return spec.list.indexOf(v) >= 0 ? v : spec.def;
+    switch (spec) {
+      case 'bool': return v === true;
+      case 'date': return (typeof v === 'string' && parseISO(v)) ? v : '';
+      case 'time': return (typeof v === 'string' && TIME_RE.test(v)) ? v : '';
+      case 'url': {
+        const s = typeof v === 'string' ? v.trim().slice(0, 2000) : '';
+        return safeUrl(s) ? s : '';
+      }
+      case 'money': {
+        const n = typeof v === 'number' ? v : (typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN);
+        return (Number.isFinite(n) && n >= 0 && n <= MAX_AMOUNT) ? Math.round(n * 100) / 100 : 0;
+      }
+      case 'rating': {
+        const n = Number(v);
+        return (Number.isInteger(n) && n >= 0 && n <= 5) ? n : 0;
+      }
+      case 'text': return typeof v === 'string' ? v.slice(0, 5000) : '';
+      case 'long': return typeof v === 'string' ? v.slice(0, 20000) : '';
+      default:
+        if (typeof v === 'string') return v.slice(0, 500);
+        if (typeof v === 'number' && Number.isFinite(v)) return String(v);
+        return '';
+    }
+  }
+  function normEntity(kind, raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    const o = { id: (typeof raw.id === 'string' && raw.id && raw.id.length <= 80) ? raw.id : uid() };
+    const s = SCHEMA[kind];
+    Object.keys(s).forEach(function (k) { o[k] = normField(s[k], raw[k]); });
+    return o;
+  }
+  function normTrip(raw) {
+    const src = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+    const o = {};
+    Object.keys(TRIP_SCHEMA).forEach(function (k) { o[k] = normField(TRIP_SCHEMA[k], src[k]); });
+    return o;
+  }
+  function normSettings(raw) {
+    const src = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+    const b = typeof src.budget === 'number' ? src.budget : Number(src.budget);
+    const r = typeof src.rate === 'number' ? src.rate : Number(src.rate);
+    return {
+      budget: (Number.isFinite(b) && b >= 0 && b <= MAX_AMOUNT) ? Math.round(b * 100) / 100 : 0,
+      rate: (Number.isFinite(r) && r > 0 && r <= 1000) ? r : 0.6,
+      theme: THEMES.indexOf(src.theme) >= 0 ? src.theme : 'auto'
+    };
+  }
+  function blankState() {
+    return { trip: normTrip({}), settings: normSettings({}), itinerary: [], checklist: [], places: [], bookings: [], expenses: [], notes: [] };
+  }
+  function normalizeState(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    const s = blankState();
+    s.trip = normTrip(raw.trip);
+    s.settings = normSettings(raw.settings);
+    KINDS.forEach(function (kind) {
+      const arr = Array.isArray(raw[kind]) ? raw[kind].slice(0, MAX_ITEMS) : [];
+      const seen = new Set();
+      s[kind] = arr.map(function (x) { return normEntity(kind, x); }).filter(Boolean).map(function (x) {
+        if (seen.has(x.id)) x.id = uid();
+        seen.add(x.id);
+        return x;
+      });
+    });
+    return s;
+  }
+
+  /* ===================== Default trip data (from the travel plan) ===================== */
+  const CITY = {
+    kul: ['吉隆坡', 'Kuala Lumpur'], kmg: ['昆明', 'Kunming'], zz: ['郑州', 'Zhengzhou'], kf: ['开封', 'Kaifeng'],
+    df: ['登封（少林寺）', 'Dengfeng (Shaolin)'], ly: ['洛阳', 'Luoyang'], hs: ['华山（华阴）', 'Mount Hua (Huayin)'],
+    lt: ['临潼', 'Lintong'], xa: ['西安', 'Xi’an'], hz: ['杭州', 'Hangzhou']
+  };
+  const TBC = '待确认 / To be confirmed';
+  const GUIDE = '导游安排车辆 / Guide’s vehicle';
+  const WALK = '步行 / Walk';
+  const SHUTTLE = '酒店接驳车 / Hotel shuttle bus';
+  const FLIGHT = '飞机 / Flight';
+  const URL_ARRIVAL = 'https://s.nia.gov.cn/ArrivalCardFillingPC/';
+  const URL_12306 = 'https://www.12306.cn/en/index.html';
+  const URL_BMY = 'https://www.bmy.com.cn/';
+  const URL_SXHM = 'https://www.sxhm.com/';
+  const URL_EMBASSY = 'https://my.china-embassy.gov.cn/eng/fwzc/lsyw/qz/202508/t20250801_11681401.htm';
+
+  function seedItinerary() {
+    const rows = [
+      ['2026-12-16', '12:00', '12:45', 'kul', '出发去吉隆坡国际机场 T1（先吃午餐）', 'Go to KLIA Terminal 1 (eat lunch first)', { transport: '自行前往 / Own transport', notesZh: '机上只有小食。外套放随身行李：昆明晚上约 2–5°C（历史气候参考，不是预报）。', notesEn: 'Only snacks on the plane. Keep a jacket in your hand bag: Kunming nights are about 2–5°C (past weather, not a forecast).' }],
+      ['2026-12-16', '12:45', '15:00', 'kul', '值机、托运、出境（MU874）', 'Check in, drop bags, pass immigration (MU874)', { stay: '起飞前约 3 小时到 / Arrive about 3 hours early', notesZh: '托运行李额度待确认（看 Trip.com 订单）。', notesEn: 'Check the baggage allowance in the Trip.com booking.' }],
+      ['2026-12-16', '15:45', '19:40', 'kmg', '航班 MU874 吉隆坡 T1 → 昆明长水', 'Flight MU874 Kuala Lumpur T1 → Kunming', { transport: FLIGHT, travelTime: '3 小时 55 分 / 3 h 55 min', booking: 'booked', notesZh: '中国东方航空，经济舱。8 人去程两段合计 RM 5,272；二舅机票待购买。', notesEn: 'China Eastern, economy. RM 5,272 paid for 8 people (both outbound flights). Second Uncle: ticket not bought yet.' }],
+      ['2026-12-16', '19:40', '21:00', 'kmg', '入境、取行李、过海关', 'Immigration, collect bags, customs', { stay: '约 60–80 分钟 / about 60–80 min', webUrl: URL_ARRIVAL, notesZh: '入境卡可在出发前网上填写（国家移民管理局）。行李要提取，明天再托运。', notesEn: 'Fill in the China Arrival Card online before the trip (link). Collect your bags here and check them in again tomorrow.' }],
+      ['2026-12-16', '21:00', '22:00', 'kmg', '入住昆明机场附近酒店（待预订）', 'Check in at a hotel near Kunming Airport (to book)', { transport: SHUTTLE, travelTime: '约 10–20 分钟（视酒店）/ about 10–20 min', booking: 'needed', notesZh: '晚餐：机场或酒店附近简餐（米线）。可向东航查询是否有中转住宿服务。', notesEn: 'Dinner: simple rice noodles at the airport or near the hotel. Ask China Eastern if a transfer hotel is offered.' }],
+
+      ['2026-12-17', '08:00', '08:45', 'kmg', '早餐、退房', 'Breakfast, check out', {}],
+      ['2026-12-17', '08:45', '09:30', 'kmg', '坐接驳车去昆明长水机场', 'Hotel shuttle to Kunming Airport', { transport: SHUTTLE }],
+      ['2026-12-17', '09:30', '11:00', 'kmg', '国内航班值机、托运、安检（FM9502）', 'Domestic check-in, bags and security (FM9502)', { notesZh: '国内航班通常起飞前 45 分钟停止办理（以航司为准）。充电宝需有 3C 标识，只能随身带（待确认最新规定）。', notesEn: 'Domestic check-in usually closes 45 minutes before take-off (check with the airline). Power banks need the Chinese “3C” mark and must stay in your hand bag (check the latest rules).' }],
+      ['2026-12-17', '11:35', '14:15', 'zz', '航班 FM9502 昆明 → 郑州新郑 T2', 'Flight FM9502 Kunming → Zhengzhou T2', { transport: FLIGHT, travelTime: '2 小时 40 分 / 2 h 40 min', booking: 'booked', notesZh: '上海航空（东航旗下）。登机前在机场吃早午餐。', notesEn: 'Shanghai Airlines (part of China Eastern). Eat brunch at the airport before boarding.' }],
+      ['2026-12-17', '14:15', '16:30', 'zz', '取行李，导游接机，去酒店', 'Collect bags, meet the guide, go to the hotel', { transport: '导游接机 / Guide pick-up', travelTime: '取行李约 30–40 分钟，车程约 50–70 分钟 / bags 30–40 min, drive 50–70 min', booking: 'needed', notesZh: '重要：导游原表写 18:00 接机，请告诉导游实际 14:15 落地。', notesEn: 'IMPORTANT: the guide’s plan says 18:00. Tell the guide we land at 14:15.' }],
+      ['2026-12-17', '18:00', '19:30', 'zz', '晚餐：烩面（酒店附近）', 'Dinner: Huimian – lamb noodle soup (near the hotel)', { transport: WALK, notesZh: '早点休息，补回前一晚转机的疲劳。', notesEn: 'Go to bed early. Last night was short.' }],
+
+      ['2026-12-18', '07:30', '08:15', 'zz', '早餐：胡辣汤、水煎包', 'Breakfast: Hulatang (peppery soup) and fried buns', { notesZh: '胡辣汤有胡椒辣味，可能含牛羊肉、面筋、花生。', notesEn: 'Hulatang is hot from pepper. It may have beef or lamb, wheat gluten and peanuts.' }],
+      ['2026-12-18', '08:30', '10:00', 'kf', '前往开封', 'Travel to Kaifeng', { transport: GUIDE, travelTime: '约 1–1.25 小时 / about 1–1.25 h' }],
+      ['2026-12-18', '10:00', '14:30', 'kf', '清明上河园', 'Qingming Riverside Park (Song Dynasty theme park)', { stay: '约 4–5 小时 / about 4–5 h', hours: TBC, booking: 'needed', cost: TBC, notesZh: '园内演出的冬季场次待确认。提前 1–3 天购票。', notesEn: 'Winter show times to be confirmed. Buy tickets 1–3 days before.' }],
+      ['2026-12-18', '15:00', '18:30', 'kf', '方案A：鼓楼一带散步＋晚餐（灌汤包、小吃），约 18:30 回郑州', 'Plan A: Walk around the Drum Tower area + dinner (soup dumplings), back to Zhengzhou about 18:30', { transport: GUIDE, notesZh: '约 20:00 回到郑州酒店。灌汤包多为猪肉馅，汤很烫。', notesEn: 'Back at the Zhengzhou hotel about 20:00. Soup dumplings are usually pork, and the soup is very hot.' }],
+      ['2026-12-18', '15:00', '21:00', 'zz', '方案B：回程途经中牟「只有河南·戏剧幻城」', 'Plan B: “Only Henan” drama theme park on the way back', { alt: true, transport: GUIDE, hours: TBC, booking: 'tbc', cost: TBC, notesZh: '开放时间、演出场次和门票都待确认；约 21:30 回酒店。', notesEn: 'Opening hours, shows and tickets to be confirmed. Back at the hotel about 21:30.' }],
+      ['2026-12-18', '18:00', '22:30', 'kf', '方案C：留在清明上河园看夜场演出', 'Plan C: Stay for the night show at Qingming Riverside Park', { alt: true, booking: 'tbc', cost: TBC, notesZh: '冬季是否有夜场演出待确认；约 23:00 回到郑州。', notesEn: 'Not sure if the night show runs in winter. Back in Zhengzhou about 23:00.' }],
+      ['2026-12-18', '', '', 'zz', '雨雪备选：河南博物院', 'Rain or snow backup: Henan Museum', { alt: true, hours: TBC, booking: 'needed', notesZh: '需预约，通常周一闭馆（以官方为准）。', notesEn: 'Booking needed. Usually closed on Mondays (check the official site).' }],
+
+      ['2026-12-19', '07:00', '07:45', 'zz', '早餐，退房，行李上车', 'Breakfast, check out, bags into the vehicle', {}],
+      ['2026-12-19', '08:00', '09:30', 'df', '前往少林寺', 'Drive to Shaolin Temple', { transport: GUIDE, travelTime: '约 1 小时 20 分 – 1 小时 40 分 / about 1 h 20 min – 1 h 40 min' }],
+      ['2026-12-19', '09:30', '13:00', 'df', '少林寺（常住院、塔林、武术表演）', 'Shaolin Temple (main temple, Pagoda Forest, kung fu show)', { stay: '约 3–3.5 小时 / about 3–3.5 h', hours: TBC, booking: 'needed', cost: TBC, notesZh: '周六人多，早到。景区步行多，姨丈可坐景区电瓶车（另付费，待确认）。表演时间以现场公告为准。', notesEn: 'Saturday: crowded, come early. Lots of walking – the uncle with weak knees can take the shuttle cart (extra fee, to confirm). Show times are posted on site.' }],
+      ['2026-12-19', '13:00', '14:00', 'df', '午餐（登封）', 'Lunch in Dengfeng', {}],
+      ['2026-12-19', '14:00', '15:30', 'ly', '前往洛阳，入住老城区酒店', 'Drive to Luoyang, check in (old town area)', { transport: GUIDE, travelTime: '约 1 小时 15 分 – 1 小时 30 分 / about 1 h 15 min – 1 h 30 min', booking: 'needed' }],
+      ['2026-12-19', '17:30', '20:00', 'ly', '洛邑古城＋丽景门夜景＋老城十字街晚餐', 'Luoyi Ancient Town + Lijing Gate at night + dinner at Old Town Cross Street', { transport: WALK, stay: '约 2.5 小时 / about 2.5 h', notesZh: '三处相邻，步行可达。原表 12/21 白天才去十字街，晚上更热闹，所以移到今晚。', notesEn: 'All three are close together. Moved here from 21 Dec because the food street is better at night.' }],
+      ['2026-12-19', '09:00', '10:45', 'zz', '可选：先去河南博物院，少林寺改为下午', 'Optional: Henan Museum first, then Shaolin in the afternoon', { alt: true, booking: 'needed', hours: TBC, notesZh: '需提前预约（周末热门）。这样到洛阳约 17:30，当天较累。', notesEn: 'Book early (busy at weekends). You reach Luoyang about 17:30 – a long day.' }],
+      ['2026-12-19', '', '', 'ly', '雪天备选：高速封闭就改坐高铁 郑州东 → 洛阳龙门', 'Snow backup: if the highway is closed, take the fast train Zhengzhou East → Luoyang Longmen', { alt: true, transport: '高铁 / Fast train', notesZh: '少林寺改到 12/21 上午从洛阳往返（单程约 1 小时 20 分），白马寺取消。', notesEn: 'Then visit Shaolin from Luoyang on the morning of 21 Dec (about 1 h 20 min each way) and skip White Horse Temple.' }],
+
+      ['2026-12-20', '07:30', '08:15', 'ly', '早餐：牛肉汤或羊肉汤配饼', 'Breakfast: beef or lamb soup with flatbread', { notesZh: '常加杂碎（内脏），不要可说「不要杂碎」。', notesEn: 'Often has organ meat. Say “bú yào zá suì” (no organ meat) if you do not want it.' }],
+      ['2026-12-20', '08:15', '08:45', 'ly', '前往龙门石窟', 'Go to Longmen Grottoes', { transport: GUIDE, travelTime: '约 25–35 分钟 / about 25–35 min' }],
+      ['2026-12-20', '08:45', '12:00', 'ly', '龙门石窟（西山奉先寺 → 东山；香山寺可选）', 'Longmen Grottoes (West Hill big Buddha → East Hill; Xiangshan Temple optional)', { stay: '约 3 小时 / about 3 h', hours: TBC, booking: 'needed', cost: TBC, notesZh: '河边风大，注意保暖。周日人多。', notesEn: 'Windy by the river – dress warmly. Sunday: crowded.' }],
+      ['2026-12-20', '12:00', '13:15', 'ly', '午餐', 'Lunch', {}],
+      ['2026-12-20', '13:45', '15:45', 'ly', '天堂、明堂（隋唐洛阳城遗址）', 'Tiantang & Mingtang halls (Sui-Tang Luoyang City site)', { transport: GUIDE, travelTime: '约 30 分钟 / about 30 min', stay: '约 2 小时 / about 2 h', hours: TBC, booking: 'needed', cost: TBC, notesZh: '大部分在室内，适合冷天。', notesEn: 'Mostly indoors – good on a cold day.' }],
+      ['2026-12-20', '15:45', '16:30', 'ly', '回酒店休息（可选）', 'Rest at the hotel (optional)', {}],
+      ['2026-12-20', '16:45', '18:00', 'ly', '应天门（看日落和亮灯）', 'Yingtian Gate (sunset and lights)', { stay: '约 1–1.5 小时 / about 1–1.5 h', hours: TBC, booking: 'needed', cost: TBC }],
+      ['2026-12-20', '18:00', '19:30', 'ly', '晚餐：洛阳水席', 'Dinner: Luoyang “Water Banquet” (many soup dishes)', { notesZh: '偏酸辣，部分菜有猪肉或牛肉。', notesEn: 'Sour and a little spicy. Some dishes have pork or beef.' }],
+      ['2026-12-20', '', '', 'ly', '雨雪备选：龙门石窟缩短为 2 小时，加洛阳博物馆', 'Rain or snow backup: shorter Longmen visit (2 h) + Luoyang Museum', { alt: true, hours: TBC, notesZh: '洛阳博物馆开放时间待确认（很多博物馆周一闭馆）。', notesEn: 'Luoyang Museum hours to be confirmed (many museums close on Mondays).' }],
+
+      ['2026-12-21', '08:00', '09:00', 'ly', '早餐，退房，行李寄存酒店', 'Breakfast, check out, leave bags at the hotel', {}],
+      ['2026-12-21', '09:15', '11:30', 'ly', '白马寺（含齐云塔院）', 'White Horse Temple (with Qiyun Pagoda)', { transport: GUIDE, travelTime: '约 25–35 分钟 / about 25–35 min', stay: '约 1.5–2 小时 / about 1.5–2 h', hours: TBC, cost: TBC }],
+      ['2026-12-21', '12:00', '13:00', 'ly', '午餐：不翻汤等老城小吃', 'Lunch: Bufan soup and old-town snacks', { notesZh: '不翻汤偏酸辣；浆面条是发酵的，肠胃敏感要小心。', notesEn: 'Bufan soup is sour and spicy. “Jiang mian tiao” noodles are fermented – careful if your stomach is sensitive.' }],
+      ['2026-12-21', '13:30', '14:30', 'ly', '取行李，去洛阳龙门站', 'Collect bags, go to Luoyang Longmen Station', { transport: GUIDE, travelTime: '约 30–40 分钟 / about 30–40 min' }],
+      ['2026-12-21', '14:30', '16:20', 'ly', '进站：护照查验、安检、候车', 'Enter the station: passport check, security, wait', { notesZh: '外国护照可能要走人工通道，提前 60–90 分钟到站。', notesEn: 'Foreign passports may need the staffed gate. Arrive 60–90 minutes early.' }],
+      ['2026-12-21', '16:20', '17:52', 'hs', '动车 洛阳龙门 → 华山北（参考时间）', 'Train Luoyang Longmen → Huashan North (time for reference)', { transport: '动车 / Train', booking: 'needed', webUrl: URL_12306, notesZh: '车次与时间以 12306 为准；确认由导游还是自己购票。洛阳龙门站 16:30 起售，预售期通常 15 天（约 12/7 开售）。', notesEn: 'Check the train number and time on 12306. Confirm if the guide or we buy the tickets. Sales usually open 15 days before (about 7 Dec, 16:30).' }],
+      ['2026-12-21', '18:00', '18:30', 'hs', '前往华山脚下酒店', 'Go to the hotel near Mount Hua', { transport: GUIDE, travelTime: '约 10–15 分钟 / about 10–15 min', booking: 'needed' }],
+      ['2026-12-21', '19:00', '20:00', 'hs', '清淡晚餐；买冰爪；确认明天索道时间', 'Light dinner; buy ice cleats; check tomorrow’s cable car times', { notesZh: '冬至（约 12/21–22），当地习惯吃饺子。今晚查看华山景区公告（是否开放、索道是否运营）。', notesEn: 'Winter Solstice (about 21–22 Dec): locals eat dumplings. Tonight, check Mount Hua notices (open? cable cars running?).' }],
+
+      ['2026-12-22', '06:30', '07:15', 'hs', '早餐；带热水和干粮；行李寄存酒店', 'Breakfast; bring hot water and snacks; leave bags at the hotel', {}],
+      ['2026-12-22', '07:15', '08:45', 'hs', 'A组：游客中心坐景区巴士 → 西峰索道上山', 'Group A: visitor centre bus → West Peak cable car up', { transport: '景区巴士＋索道 / Park bus + cable car', travelTime: '巴士约 40 分钟 / bus about 40 min', hours: TBC, booking: 'needed', cost: TBC, notesZh: '首班车和索道的冬季时间待确认。', notesEn: 'Winter times of the first bus and cable car to be confirmed.' }],
+      ['2026-12-22', '08:30', '13:30', 'hs', 'B组（姨丈等）：北峰索道上下，只走北峰附近短路线', 'Group B (uncle with weak knees): North Peak cable car up and down, short walk only', { transport: '景区巴士＋北峰索道 / Park bus + North Peak cable car', booking: 'needed', cost: TBC, notesZh: '在北峰索道下站与 A 组会合。', notesEn: 'Meet Group A at the North Peak cable car lower station.' }],
+      ['2026-12-22', '08:45', '14:15', 'hs', 'A组：西峰 → 南峰 → 东峰 → 中峰 → 北峰', 'Group A: West → South → East → Middle → North Peak', { transport: WALK, stay: '约 5–5.5 小时 / about 5–5.5 h', notesZh: '冬季结冰，必须穿防滑鞋或冰爪。按北峰索道末班时间倒推，至少留 1.5 小时缓冲。', notesEn: 'Icy in winter: wear non-slip shoes or ice cleats. Work back from the last North Peak cable car and keep at least 1.5 hours spare.' }],
+      ['2026-12-22', '14:15', '15:30', 'hs', '北峰索道下山，坐巴士回游客中心', 'North Peak cable car down, bus back to the visitor centre', {}],
+      ['2026-12-22', '15:30', '16:00', 'hs', '取行李', 'Collect bags', {}],
+      ['2026-12-22', '16:00', '17:40', 'lt', '导游安排旅游大巴前往临潼', 'Guide’s tour bus to Lintong', { transport: '旅游大巴 / Tour bus', travelTime: '约 1 小时 20 分 – 1 小时 40 分 / about 1 h 20 min – 1 h 40 min', booking: 'needed', notesZh: '导游原表写「去西安」但住宿写「临潼」——请跟导游确认。', notesEn: 'The guide’s plan says “to Xi’an” but the hotel is in Lintong – please confirm with the guide.' }],
+      ['2026-12-22', '18:30', '19:30', 'lt', '晚餐，早睡', 'Dinner, sleep early', {}],
+      ['2026-12-22', '', '', 'hs', '备选：封山或索道停运 → 西岳庙，提早去临潼，华清宫改到今天下午', 'Backup: mountain closed or cable car stopped → Xiyue Temple, go to Lintong early, see Huaqing Palace this afternoon', { alt: true }],
+
+      ['2026-12-23', '07:30', '08:15', 'lt', '早餐，退房，行李寄存', 'Breakfast, check out, store bags', {}],
+      ['2026-12-23', '08:30', '12:00', 'lt', '兵马俑（一、二、三号坑和陈列厅）', 'Terracotta Warriors (Pits 1, 2, 3 and the exhibition hall)', { stay: '约 3–3.5 小时 / about 3–3.5 h', hours: TBC, booking: 'needed', cost: TBC, webUrl: URL_BMY, notesZh: '实名购票（护照），尽早预约。建议请讲解或租讲解器。', notesEn: 'Tickets need your passport name. Book early. A guide or audio guide is recommended.' }],
+      ['2026-12-23', '12:00', '13:00', 'lt', '午餐（景区外）', 'Lunch (outside the site)', { notesZh: '景区附近价格偏高。', notesEn: 'Prices near the site are higher.' }],
+      ['2026-12-23', '13:15', '15:30', 'lt', '华清宫', 'Huaqing Palace', { transport: GUIDE, travelTime: '约 10–15 分钟 / about 10–15 min', stay: '约 2 小时 / about 2 h', hours: TBC, booking: 'needed', cost: TBC }],
+      ['2026-12-23', '15:30', '17:00', 'xa', '取行李，前往西安市区酒店', 'Collect bags, go to the Xi’an hotel', { transport: GUIDE, travelTime: '约 50–70 分钟 / about 50–70 min', booking: 'needed', notesZh: '建议住城墙内钟楼至南门一带，或靠近地铁 2 号线。', notesEn: 'Best area: inside the city wall near the Bell Tower / South Gate, or near Metro Line 2.' }],
+      ['2026-12-23', '18:30', '19:30', 'xa', '晚餐（酒店附近）', 'Dinner near the hotel', {}],
+
+      ['2026-12-24', '08:00', '09:00', 'xa', '早餐：肉丸胡辣汤或甑糕', 'Breakfast: beef-ball peppery soup or sticky rice cake', {}],
+      ['2026-12-24', '09:30', '11:00', 'xa', '钟楼、鼓楼', 'Bell Tower & Drum Tower', { transport: WALK, stay: '约 1.5 小时 / about 1.5 h', hours: TBC, cost: TBC }],
+      ['2026-12-24', '11:00', '13:00', 'xa', '回民街（午餐）', 'Muslim Quarter (lunch)', { transport: WALK, notesZh: '人太多可改去洒金桥。这里多为清真食物（没有猪肉）。', notesEn: 'If too crowded, try Sajinqiao street. Food here is mostly halal (no pork).' }],
+      ['2026-12-24', '13:00', '14:30', 'xa', '回酒店休息', 'Rest at the hotel', {}],
+      ['2026-12-24', '14:45', '16:30', 'xa', '西安城墙（永宁门 / 南门）', 'Xi’an City Wall (South Gate / Yongning Gate)', { stay: '约 1.5 小时 / about 1.5 h', hours: TBC, cost: TBC, notesZh: '可步行或租自行车骑一段。', notesEn: 'Walk or rent a bike for a short part.' }],
+      ['2026-12-24', '16:45', '18:00', 'xa', '大雁塔北广场（外观，看日落和亮灯）', 'Big Wild Goose Pagoda – North Square (outside view, sunset and lights)', { transport: '地铁或网约车 / Metro or DiDi', travelTime: '约 25–30 分钟 / about 25–30 min' }],
+      ['2026-12-24', '18:00', '19:00', 'xa', '晚餐', 'Dinner', {}],
+      ['2026-12-24', '19:00', '20:30', 'xa', '大唐不夜城', 'Datang Everbright City (night walking street)', { transport: WALK, notesZh: '平安夜人很多：约好走散时的集合点。人太多可改到 12/25 晚上。', notesEn: 'Christmas Eve: very crowded. Agree on a meeting point. If too busy, come on 25 Dec instead.' }],
+      ['2026-12-24', '', '', 'xa', '雨雪备选：城墙湿滑时改去碑林博物馆', 'Rain or snow backup: Stele Forest Museum instead of the wall', { alt: true, hours: TBC }],
+
+      ['2026-12-25', '08:00', '08:45', 'xa', '早餐', 'Breakfast', {}],
+      ['2026-12-25', '08:45', '09:00', 'xa', '坐地铁到小寨站', 'Metro to Xiaozhai Station', { transport: '地铁 / Metro' }],
+      ['2026-12-25', '09:00', '11:45', 'xa', '陕西历史博物馆', 'Shaanxi History Museum', { address: '西安市雁塔区小寨东路 91 号 / 91 Xiaozhai East Road, Yanta District, Xi’an', stay: '约 2.5–3 小时 / about 2.5–3 h', hours: '冬季 9:00–17:30（16:30 停止检票），周一闭馆 / Winter: 9:00–17:30 (last entry 16:30), closed on Mondays', booking: 'needed', webUrl: URL_SXHM, notesZh: '官网公告（2026-11-09）：冬季开放时间到 2027-03-14。需提前预约，很热门。唐代壁画珍品展另收费。', notesEn: 'Official notice (9 Nov 2026): winter hours until 14 Mar 2027. Booking needed and very popular. The Tang mural exhibition costs extra.' }],
+      ['2026-12-25', '12:00', '13:00', 'xa', '午餐（小寨一带）', 'Lunch near Xiaozhai', {}],
+      ['2026-12-25', '13:15', '14:30', 'xa', '大慈恩寺（可选：登大雁塔，另收费）', 'Da Ci’en Temple (optional: climb the pagoda, extra fee)', { hours: TBC, cost: TBC }],
+      ['2026-12-25', '14:45', '17:30', 'xa', '大唐芙蓉园', 'Tang Paradise garden', { stay: '约 2.5 小时 / about 2.5 h', hours: TBC, cost: TBC, notesZh: '累的话，芙蓉园和十二时辰二选一。', notesEn: 'If tired, choose either this or Chang’an 12 Hours.' }],
+      ['2026-12-25', '17:45', '19:30', 'xa', '长安十二时辰（晚餐＋演出，室内）', 'Chang’an 12 Hours (dinner + shows, indoors)', { booking: 'tbc', cost: TBC, notesZh: '门票 / 消费形式待确认。下雨时优先选这里。', notesEn: 'Ticket type to be confirmed. A good choice if it rains.' }],
+      ['2026-12-25', '20:00', '21:00', 'xa', '回酒店整理行李', 'Back to the hotel, pack bags', {}],
+
+      ['2026-12-26', '08:00', '09:30', 'xa', '早餐，退房，寄存行李', 'Breakfast, check out, store bags', {}],
+      ['2026-12-26', '10:00', '11:30', 'xa', '兴庆宫公园', 'Xingqing Palace Park', { transport: GUIDE, travelTime: '约 15–25 分钟 / about 15–25 min', hours: TBC, cost: TBC, notesZh: '原表写「庆兴公园」，正确名称是兴庆宫公园。', notesEn: 'The original plan says “庆兴公园”; the correct name is Xingqing Palace Park.' }],
+      ['2026-12-26', '11:45', '12:45', 'xa', '午餐（泡馍或饺子，不要太油太辣）', 'Lunch (bread soup or dumplings; not too oily or spicy)', {}],
+      ['2026-12-26', '14:00', '15:20', 'xa', '导游送机：前往西安咸阳机场 T5', 'The guide drives us to Xi’an Airport T5', { transport: GUIDE, travelTime: '约 60–80 分钟（周六）/ about 60–80 min (Saturday)', notesZh: '告诉导游：航班 18:20，约 15:30 前要到机场。', notesEn: 'Tell the guide: the flight is at 18:20, so we must reach the airport by about 15:30.' }],
+      ['2026-12-26', '15:20', '18:00', 'xa', '值机、托运、安检（MU2379）', 'Check in, bags and security (MU2379)', {}],
+      ['2026-12-26', '18:20', '20:35', 'hz', '航班 MU2379 西安 T5 → 杭州萧山 T3', 'Flight MU2379 Xi’an T5 → Hangzhou T3', { transport: FLIGHT, travelTime: '2 小时 15 分 / 2 h 15 min', booking: 'booked', notesZh: '8 人回程两段合计 RM 8,320；二舅机票待购买。', notesEn: 'RM 8,320 paid for 8 people (both return flights). Second Uncle: ticket not bought yet.' }],
+      ['2026-12-26', '20:35', '21:30', 'hz', '取行李，坐接驳车到机场酒店（待预订）', 'Collect bags, shuttle to the airport hotel (to book)', { transport: SHUTTLE, booking: 'needed', notesZh: '确认明早最早的接驳车时间。', notesEn: 'Check the earliest shuttle time for tomorrow morning.' }],
+      ['2026-12-26', '', '', 'xa', '不建议：昆明池·七夕公园（方向与机场相反）', 'Not recommended: Kunming Lake Qixi Park (opposite direction from the airport)', { alt: true, notesZh: '若一定要去：取消兴庆宫，11:00 出发，12:00–13:30 游览，13:45 直接去机场。', notesEn: 'If you really want to go: skip Xingqing Park, leave at 11:00, visit 12:00–13:30, go straight to the airport at 13:45.' }],
+
+      ['2026-12-27', '05:30', '06:00', 'hz', '起床，退房', 'Wake up, check out', {}],
+      ['2026-12-27', '06:00', '06:30', 'hz', '接驳车到杭州萧山机场 T4（国际出发）', 'Shuttle to Hangzhou Airport T4 (international departures)', { transport: SHUTTLE, notesZh: '昨晚到达的是 T3，国际出发在 T4。', notesEn: 'We landed at T3 last night; international departures are at T4.' }],
+      ['2026-12-27', '06:30', '08:15', 'hz', '值机、出境、安检（MU5095）', 'Check in, emigration, security (MU5095)', { notesZh: '国际航班通常起飞前 60 分钟停止办理（以航司为准）。', notesEn: 'International check-in usually closes 60 minutes before take-off (check with the airline).' }],
+      ['2026-12-27', '09:15', '14:30', 'kul', '航班 MU5095 杭州 T4 → 吉隆坡 T1', 'Flight MU5095 Hangzhou T4 → Kuala Lumpur T1', { transport: FLIGHT, travelTime: '5 小时 15 分 / 5 h 15 min', booking: 'booked' }]
+    ];
+    return rows.map(function (r) {
+      return normEntity('itinerary', Object.assign({
+        date: r[0], start: r[1], end: r[2], cityZh: CITY[r[3]][0], cityEn: CITY[r[3]][1], titleZh: r[4], titleEn: r[5]
+      }, r[6] || {}));
+    });
+  }
+
+  function seedChecklist() {
+    const rows = [
+      ['before', 'high', '告诉导游实际航班时间：12/17 14:15 到郑州 T2；12/26 18:20 从西安 T5 起飞', 'Tell the guide our real flight times: land at Zhengzhou T2 on 17 Dec 14:15; fly from Xi’an T5 on 26 Dec 18:20', '2026-12-05', ''],
+      ['before', 'high', '为二舅购买同班机票（MU874+FM9502，MU2379+MU5095）', 'Buy the same flights for Second Uncle (MU874+FM9502, MU2379+MU5095)', '2026-12-04', ''],
+      ['before', 'high', '确认导游费用，以及包含的车辆、门票', 'Confirm the guide fee and what is included (vehicle, tickets)', '2026-12-05', ''],
+      ['before', 'high', '预订全部酒店（9 人，干净舒适、交通方便）', 'Book all hotels for 9 people (clean, comfortable, convenient)', '2026-12-06', '可考虑 3 间三人房或 4–5 间房；确认酒店可接待外宾。/ Ideas: 3 triple rooms or 4–5 rooms. Check the hotel accepts foreign guests.'],
+      ['before', 'high', '预订昆明、杭州机场过夜酒店（确认接驳车时间）', 'Book airport hotels in Kunming and Hangzhou (check shuttle times)', '2026-12-06', ''],
+      ['before', 'high', '确认谁购买 12/21 洛阳龙门 → 华山北车票（约 12/7 16:30 开售）', 'Confirm who buys the 21 Dec train tickets (sales open about 7 Dec, 16:30)', '2026-12-06', ''],
+      ['before', 'high', '检查最新入境要求（马来西亚普通护照免签，每次最多 30 天）', 'Check the latest entry rules (Malaysian passport: no visa, up to 30 days each visit)', '2026-12-09', '来源 / Source: ' + URL_EMBASSY],
+      ['before', 'high', '购买旅游保险', 'Buy travel insurance', '2026-12-10', '见「旅行记录」里的保险说明。/ See the insurance note in Travel Notes.'],
+      ['before', 'high', '预约兵马俑门票（实名，护照）', 'Book Terracotta Warriors tickets (passport name)', '2026-12-09', ''],
+      ['before', 'high', '预约陕西历史博物馆（12/25）', 'Book Shaanxi History Museum (25 Dec)', '2026-12-18', '放票规则以官方渠道为准。/ Follow the official booking rules.'],
+      ['before', 'high', '查看每段航班的托运行李额度', 'Check the checked-baggage allowance for every flight', '2026-12-08', '在 Trip.com 订单或航空公司网站查看。/ Check in the Trip.com booking or the airline website.'],
+      ['before', 'medium', '确认已取消的南航订单（CZ8026/CZ8025）已退款', 'Confirm the refund for the cancelled China Southern booking (CZ8026/CZ8025)', '2026-12-10', ''],
+      ['before', 'high', '准备手机漫游、SIM 卡或 eSIM', 'Set up phone roaming, a SIM card or eSIM', '2026-12-12', ''],
+      ['before', 'medium', '安装铁路 12306', 'Install the Railway 12306 app', '2026-12-08', ''],
+      ['before', 'medium', '安装高德地图或百度地图', 'Install Amap or Baidu Maps', '2026-12-10', ''],
+      ['before', 'medium', '安装滴滴出行', 'Install DiDi (taxi app)', '2026-12-10', ''],
+      ['before', 'high', '网上填写中国入境卡', 'Fill in the China Arrival Card online', '2026-12-13', URL_ARRIVAL],
+      ['before', 'medium', '查看天气（出发前 7 天）', 'Check the weather (7 days before)', '2026-12-09', ''],
+      ['before', 'medium', '再查天气（出发前 1 天）', 'Check the weather again (1 day before)', '2026-12-15', ''],
+      ['before', 'medium', '在线办理登机手续（MU874）', 'Online check-in (MU874)', '2026-12-15', ''],
+      ['before', 'medium', '通知银行将前往中国', 'Tell your bank you are going to China', '2026-12-12', ''],
+      ['before', 'medium', '下载离线资料（订单截图、地址）', 'Save offline copies (booking screenshots, addresses)', '2026-12-14', ''],
+
+      ['documents', 'high', '检查护照有效期（至少 6 个月，到 2027 年 6 月中旬以后）', 'Check your passport is valid for at least 6 more months (until mid-June 2027 or later)', '2026-12-04', ''],
+      ['documents', 'high', '保存酒店中英文地址', 'Save hotel addresses in Chinese and English', '2026-12-13', ''],
+      ['documents', 'high', '保存航班和高铁资料', 'Save flight and train details', '2026-12-13', ''],
+      ['documents', 'medium', '护照复印件和手机照片', 'Passport copy and a photo on your phone', '2026-12-14', ''],
+      ['documents', 'medium', '保险单和 24 小时热线', 'Insurance policy and 24-hour hotline', '2026-12-14', ''],
+
+      ['clothing', 'high', '羽绒服', 'Down jacket', '', '北方约 -3～8°C，华山山顶更冷（历史气候参考）。/ North China about -3 to 8°C; Mount Hua top is colder (past weather).'],
+      ['clothing', 'high', '保暖内衣 2 套', 'Thermal underwear, 2 sets', '', ''],
+      ['clothing', 'medium', '抓绒或毛衣', 'Fleece or sweater', '', ''],
+      ['clothing', 'medium', '防风防水外套', 'Windproof and waterproof jacket', '', ''],
+      ['clothing', 'high', '盖耳帽、可触屏手套、围巾', 'Hat that covers the ears, touch-screen gloves, scarf', '', ''],
+      ['clothing', 'high', '防滑鞋（华山、雪地）', 'Non-slip shoes (Mount Hua, snow)', '', ''],
+      ['clothing', 'medium', '羊毛袜 4 双以上', 'Wool socks, 4 pairs or more', '', ''],
+
+      ['medicine', 'high', '常用药物（止泻、胃药、感冒、止痛）', 'Common medicine (diarrhoea, stomach, cold, pain)', '', ''],
+      ['medicine', 'high', '个人处方药（保留原包装和处方）', 'Personal prescription medicine (original box + prescription)', '', ''],
+      ['medicine', 'medium', '护膝（姨丈）', 'Knee support (for the uncle)', '', ''],
+      ['medicine', 'medium', '润唇膏、乳液（北方很干）', 'Lip balm and moisturiser (north China is very dry)', '', ''],
+      ['medicine', 'medium', 'KN95 口罩（冬季可能有雾霾）', 'KN95 masks (winter smog is possible)', '', ''],
+      ['medicine', 'low', '晕车药', 'Motion sickness pills', '', ''],
+
+      ['electronics', 'high', '准备转换插头（马来西亚三脚插头不能直接用）', 'Plug adapters (Malaysian 3-pin plugs do not fit)', '', ''],
+      ['electronics', 'high', '检查充电宝容量标识（Wh）和 3C 认证', 'Check the power bank capacity label (Wh) and the 3C mark', '', '100Wh 以下可带；中国国内航班要求 3C 标识（待确认最新规定）。/ Under 100Wh is allowed; China domestic flights need the 3C mark (check the latest rules).'],
+      ['electronics', 'low', '充电线、备用手机', 'Charging cables, spare phone', '', ''],
+
+      ['payment', 'high', '设置支付宝（用护照实名认证）', 'Set up Alipay (verify with your passport)', '2026-12-08', ''],
+      ['payment', 'high', '设置微信支付', 'Set up WeChat Pay', '2026-12-08', ''],
+      ['payment', 'high', '绑定银行卡（准备两张不同银行的卡）', 'Link bank cards (bring two cards from different banks)', '2026-12-08', ''],
+      ['payment', 'medium', '准备少量人民币现金（每人约 RMB 500–1,000）', 'Some RMB cash (about RMB 500–1,000 per person)', '2026-12-14', ''],
+      ['payment', 'medium', '开通银行卡海外交易', 'Turn on overseas use for your bank cards', '2026-12-12', ''],
+      ['payment', 'low', '检查 Touch ’n Go eWallet 是否可在中国使用', 'Check if Touch ’n Go eWallet works in China', '2026-12-12', ''],
+
+      ['packing', 'high', '外套放随身行李（昆明落地时晚上冷）', 'Jacket in your hand bag (Kunming is cold at night)', '', ''],
+      ['packing', 'high', '充电宝放随身行李，不能托运', 'Power banks in your hand bag only, never in checked bags', '', ''],
+      ['packing', 'high', '不带肉制品、新鲜水果', 'Do not bring meat products or fresh fruit', '', '中国海关规定。/ China Customs rules.'],
+      ['packing', 'medium', '不带打火机', 'Do not bring lighters', '', ''],
+      ['packing', 'medium', '保温杯', 'Thermos flask', '', ''],
+      ['packing', 'low', '折叠伞（杭州可能下雨）', 'Small umbrella (Hangzhou may rain)', '', ''],
+
+      ['during', 'high', '每晚确认第二天集合时间', 'Every night, confirm tomorrow’s meeting time', '', ''],
+      ['during', 'high', '12/21 晚上查看华山景区公告', 'On the night of 21 Dec, check Mount Hua notices', '2026-12-21', ''],
+      ['during', 'high', '爬华山穿冰爪或防滑鞋', 'Wear ice cleats or non-slip shoes on Mount Hua', '2026-12-22', ''],
+      ['during', 'medium', '只喝瓶装水或煮沸的水', 'Drink only bottled or boiled water', '', ''],
+      ['during', 'medium', '平安夜在大唐不夜城约好集合点', 'Christmas Eve at Datang Everbright City: agree on a meeting point', '2026-12-24', ''],
+
+      ['food', 'medium', '烩面（郑州）', 'Huimian – lamb noodle soup (Zhengzhou)', '', '羊肉、面筋（麸质）；不辣 / Lamb, wheat gluten; not spicy'],
+      ['food', 'medium', '胡辣汤（郑州）', 'Hulatang – peppery soup (Zhengzhou)', '', '胡椒辣；可能含牛羊肉、面筋、花生 / Peppery; may have beef/lamb, gluten, peanuts'],
+      ['food', 'medium', '灌汤包（开封）', 'Soup dumplings (Kaifeng)', '', '多为猪肉；汤很烫 / Usually pork; very hot soup'],
+      ['food', 'medium', '洛阳水席', 'Luoyang Water Banquet', '', '酸辣；部分含猪肉、牛肉 / Sour-spicy; some pork or beef'],
+      ['food', 'medium', '牛肉汤 / 羊肉汤（洛阳早餐）', 'Beef or lamb soup (Luoyang breakfast)', '', '常加杂碎（内脏）/ Often has organ meat'],
+      ['food', 'low', '不翻汤（洛阳）', 'Bufan soup (Luoyang)', '', '酸辣 / Sour and spicy'],
+      ['food', 'medium', '羊肉泡馍（西安）', 'Lamb soup with bread (Xi’an)', '', '羊肉；辣酱自己加 / Lamb; add chili yourself'],
+      ['food', 'medium', '肉夹馍（西安）', 'Roujiamo – Chinese “burger” (Xi’an)', '', '腊汁肉 = 猪肉；回民街多为牛肉 / Lazhi = pork; Muslim Quarter = beef'],
+      ['food', 'low', 'Biangbiang 面 / 油泼面', 'Biangbiang / chili-oil noodles', '', '辣，可要求少辣 / Spicy – ask for less chili'],
+      ['food', 'low', '甑糕（西安早餐）', 'Zenggao – sticky rice with dates (Xi’an breakfast)', '', '很甜 / Very sweet'],
+      ['food', 'low', '柿子饼', 'Fried persimmon cake', '', '不要空腹吃太多柿子 / Do not eat many persimmons on an empty stomach'],
+
+      ['places', 'medium', '河南博物院（可选，需预约）', 'Henan Museum (optional, booking needed)', '', ''],
+      ['places', 'low', '只有河南·戏剧幻城（可选）', '“Only Henan” drama theme park (optional)', '', ''],
+      ['places', 'low', '碑林博物馆（雨天备选）', 'Stele Forest Museum (rain backup)', '', ''],
+
+      ['visited', 'low', '示例：已到访的地点可以记在这里', 'Example: write places you have visited here', '', '示例 / Example'],
+
+      ['returning', 'high', '检查护照、手机、充电器、钱包', 'Check passport, phone, charger and wallet', '2026-12-26', ''],
+      ['returning', 'high', '12/26 约 15:30 前到西安咸阳机场 T5', 'Reach Xi’an Airport T5 by about 15:30 on 26 Dec', '2026-12-26', ''],
+      ['returning', 'high', '12/27 约 06:30 到杭州萧山 T4（国际出发）', 'Reach Hangzhou Airport T4 (international) by about 06:30 on 27 Dec', '2026-12-27', ''],
+      ['returning', 'medium', '充电宝放随身行李', 'Power banks in your hand bag', '2026-12-26', ''],
+      ['returning', 'low', '用完零钱，或保留人民币下次用', 'Spend small cash, or keep RMB for next time', '2026-12-26', '']
+    ];
+    return rows.map(function (r) {
+      return normEntity('checklist', { cat: r[0], priority: r[1], textZh: r[2], textEn: r[3], due: r[4], notes: r[5] });
+    });
+  }
+
+  function seedPlaces() {
+    const CHECK = '地址、电话需出发前确认 / Check address and phone before the trip';
+    const OPEN = '出发前需再次确认是否仍在营业 / Check it is still open before going';
+    const HOSP = '地址、电话、是否有国际门诊需出发前确认 / Check address, phone and international clinic before the trip';
+    const rows = [
+      ['attraction', '清明上河园', 'Qingming Riverside Park', '开封 Kaifeng', { hours: TBC, tips: CHECK }],
+      ['attraction', '少林寺', 'Shaolin Temple', '登封 Dengfeng', { hours: TBC, tips: CHECK }],
+      ['attraction', '龙门石窟', 'Longmen Grottoes', '洛阳 Luoyang', { hours: TBC, tips: CHECK }],
+      ['attraction', '天堂、明堂', 'Tiantang & Mingtang halls', '洛阳 Luoyang', { hours: TBC, tips: CHECK }],
+      ['attraction', '应天门', 'Yingtian Gate', '洛阳 Luoyang', { hours: TBC, tips: CHECK }],
+      ['attraction', '洛邑古城', 'Luoyi Ancient Town', '洛阳 Luoyang', { tips: CHECK }],
+      ['attraction', '白马寺', 'White Horse Temple', '洛阳 Luoyang', { hours: TBC, tips: CHECK }],
+      ['attraction', '华山', 'Mount Hua (Huashan)', '华阴 Huayin', { hours: TBC, tips: '冬季结冰、索道可能因大风停运 / Icy in winter; cable cars may stop in strong wind' }],
+      ['attraction', '兵马俑（秦始皇帝陵博物院）', 'Terracotta Warriors (Emperor Qinshihuang’s Mausoleum Site Museum)', '临潼 Lintong', { hours: TBC, tips: '实名预约 / Book with passport name' }],
+      ['attraction', '华清宫', 'Huaqing Palace', '临潼 Lintong', { hours: TBC, tips: CHECK }],
+      ['attraction', '钟楼、鼓楼', 'Bell Tower & Drum Tower', '西安 Xi’an', { hours: TBC }],
+      ['attraction', '回民街', 'Muslim Quarter', '西安 Xi’an', { food: '泡馍、肉夹馍、甑糕 / bread soup, roujiamo, sticky rice cake', tips: '清真，无猪肉；人多 / Halal, no pork; crowded' }],
+      ['attraction', '西安城墙（永宁门）', 'Xi’an City Wall (South Gate)', '西安 Xi’an', { hours: TBC }],
+      ['attraction', '大雁塔 / 大慈恩寺', 'Big Wild Goose Pagoda / Da Ci’en Temple', '西安 Xi’an', { hours: TBC }],
+      ['attraction', '大唐不夜城', 'Datang Everbright City', '西安 Xi’an', { tips: '晚上最热闹 / Best at night' }],
+      ['attraction', '陕西历史博物馆', 'Shaanxi History Museum', '西安 Xi’an', { address: '西安市雁塔区小寨东路 91 号', hours: '冬季 9:00–17:30（16:30 停止检票），周一闭馆 / Winter 9:00–17:30 (last entry 16:30), closed Mondays', tips: '需预约 / Booking needed' }],
+      ['attraction', '大唐芙蓉园', 'Tang Paradise', '西安 Xi’an', { hours: TBC }],
+      ['attraction', '长安十二时辰', 'Chang’an 12 Hours', '西安 Xi’an', { hours: TBC, tips: '室内，适合雨天 / Indoors, good for rain' }],
+      ['attraction', '兴庆宫公园', 'Xingqing Palace Park', '西安 Xi’an', { hours: TBC }],
+      ['restaurant', '第一楼（灌汤包）', 'Diyilou (soup dumplings)', '开封 Kaifeng', { food: '灌汤包 / soup dumplings', tips: OPEN }],
+      ['restaurant', '真不同（洛阳水席）', 'Zhenbutong (Luoyang Water Banquet)', '洛阳 Luoyang', { food: '洛阳水席 / Water Banquet', tips: OPEN }],
+      ['restaurant', '老孙家（羊肉泡馍）', 'Laosunjia (lamb bread soup)', '西安 Xi’an', { food: '羊肉泡馍 / lamb bread soup', tips: OPEN }],
+      ['restaurant', '同盛祥（泡馍）', 'Tongshengxiang (bread soup)', '西安 Xi’an', { food: '牛羊肉泡馍 / beef or lamb bread soup', tips: OPEN }],
+      ['airport', '吉隆坡国际机场 T1', 'Kuala Lumpur International Airport T1', '吉隆坡 Kuala Lumpur', {}],
+      ['airport', '昆明长水国际机场', 'Kunming Changshui International Airport', '昆明 Kunming', { tips: '入境、提取行李、次日国内段再托运 / Entry to China; collect bags, check in again next day' }],
+      ['airport', '郑州新郑国际机场 T2', 'Zhengzhou Xinzheng International Airport T2', '郑州 Zhengzhou', {}],
+      ['airport', '西安咸阳国际机场 T5', 'Xi’an Xianyang International Airport T5', '西安 Xi’an', {}],
+      ['airport', '杭州萧山国际机场 T3 / T4', 'Hangzhou Xiaoshan International Airport T3 / T4', '杭州 Hangzhou', { tips: 'T3 到达（国内），T4 国际出发 / Arrive T3 (domestic), depart T4 (international)' }],
+      ['station', '洛阳龙门站', 'Luoyang Longmen Station', '洛阳 Luoyang', {}],
+      ['station', '华山北站', 'Huashan North Station', '华阴 Huayin', {}],
+      ['hospital', '河南省人民医院', 'Henan Provincial People’s Hospital', '郑州 Zhengzhou', { tips: HOSP }],
+      ['hospital', '郑州大学第一附属医院', 'First Affiliated Hospital of Zhengzhou University', '郑州 Zhengzhou', { tips: HOSP }],
+      ['hospital', '洛阳市中心医院', 'Luoyang Central Hospital', '洛阳 Luoyang', { tips: HOSP }],
+      ['hospital', '西安交通大学第一附属医院', 'First Affiliated Hospital of Xi’an Jiaotong University', '西安 Xi’an', { tips: HOSP }],
+      ['hospital', '空军军医大学西京医院', 'Xijing Hospital', '西安 Xi’an', { tips: HOSP }]
+    ];
+    return rows.map(function (r) {
+      const want = r[0] === 'attraction' || r[0] === 'restaurant';
+      return normEntity('places', Object.assign({ cat: r[0], nameZh: r[1], nameEn: r[2], city: r[3], want: want }, r[4] || {}));
+    });
+  }
+
+  function seedBookings() {
+    const rows = [
+      { type: 'flight', title: 'MU874 吉隆坡 T1 → 昆明 / Kuala Lumpur → Kunming', date: '2026-12-16', time: '15:45', provider: '中国东方航空 China Eastern', paid: true, notesZh: '19:40 到达。8 人去程两段合计 RM 5,272。预订号码、行李额度待填写。', notesEn: 'Arrives 19:40. RM 5,272 paid for 8 people (both outbound flights). Add the booking number and baggage allowance.' },
+      { type: 'flight', title: 'FM9502 昆明 → 郑州 T2 / Kunming → Zhengzhou T2', date: '2026-12-17', time: '11:35', provider: '上海航空 Shanghai Airlines', paid: true, notesZh: '14:15 到达。在昆明需提取行李再托运。', notesEn: 'Arrives 14:15. Collect bags in Kunming and check them in again.' },
+      { type: 'flight', title: 'MU2379 西安 T5 → 杭州 T3 / Xi’an → Hangzhou', date: '2026-12-26', time: '18:20', provider: '中国东方航空 China Eastern', paid: true, notesZh: '20:35 到达。8 人回程两段合计 RM 8,320。', notesEn: 'Arrives 20:35. RM 8,320 paid for 8 people (both return flights).' },
+      { type: 'flight', title: 'MU5095 杭州 T4 → 吉隆坡 T1 / Hangzhou → Kuala Lumpur', date: '2026-12-27', time: '09:15', provider: '中国东方航空 China Eastern', paid: true, notesZh: '14:30 到达。国际出发在 T4。', notesEn: 'Arrives 14:30. International departures are at T4.' },
+      { type: 'flight', title: '二舅机票（待购买）/ Second Uncle’s flights (to buy)', notesZh: '请买同样四段航班。', notesEn: 'Buy the same four flights.' },
+      { type: 'transfer', title: '当地导游：接送机、旅游大巴 / Local guide: airport pick-up, drop-off, tour bus', notesZh: '用餐自理。导游电话、费用、车辆是否放得下 9 人行李：待确认。', notesEn: 'Meals not included. Guide phone, fee, and space for 9 people’s bags: to be confirmed.' },
+      { type: 'hotel', title: '昆明机场附近酒店（1 晚）/ Hotel near Kunming Airport (1 night)', date: '2026-12-16', notesZh: '需要接驳车。', notesEn: 'Needs an airport shuttle.' },
+      { type: 'hotel', title: '郑州酒店（2 晚）/ Zhengzhou hotel (2 nights)', date: '2026-12-17' },
+      { type: 'hotel', title: '洛阳酒店（2 晚，建议老城区）/ Luoyang hotel (2 nights, old town area)', date: '2026-12-19' },
+      { type: 'hotel', title: '华山脚下酒店（1 晚）/ Hotel near Mount Hua (1 night)', date: '2026-12-21', notesZh: '确认可以寄存行李。', notesEn: 'Check they can keep our bags during the hike.' },
+      { type: 'hotel', title: '临潼酒店（1 晚）/ Lintong hotel (1 night)', date: '2026-12-22' },
+      { type: 'hotel', title: '西安酒店（3 晚，钟楼—南门一带）/ Xi’an hotel (3 nights, Bell Tower – South Gate area)', date: '2026-12-23' },
+      { type: 'hotel', title: '杭州萧山机场附近酒店（1 晚）/ Hotel near Hangzhou Airport (1 night)', date: '2026-12-26', notesZh: '确认清晨有接驳车到 T4。', notesEn: 'Check there is an early-morning shuttle to T4.' },
+      { type: 'train', title: '动车 洛阳龙门 → 华山北 / Train Luoyang Longmen → Huashan North', date: '2026-12-21', time: '16:20', provider: '中国铁路 12306 / China Railway 12306', url: URL_12306, notesZh: '参考时间 16:20–17:52，车次待确认。', notesEn: 'Reference time 16:20–17:52. Train number to be confirmed.' },
+      { type: 'ticket', title: '清明上河园门票 / Qingming Riverside Park tickets', date: '2026-12-18' },
+      { type: 'ticket', title: '华山门票＋索道 / Mount Hua entry + cable cars', date: '2026-12-22' },
+      { type: 'ticket', title: '兵马俑门票 / Terracotta Warriors tickets', date: '2026-12-23', time: '08:30', url: URL_BMY, notesZh: '实名（护照）。', notesEn: 'Needs passport name.' },
+      { type: 'ticket', title: '陕西历史博物馆预约 / Shaanxi History Museum booking', date: '2026-12-25', time: '09:00', url: URL_SXHM },
+      { type: 'insurance', title: '旅游保险（9 人）/ Travel insurance (9 people)', notesZh: '见「旅行记录」里的保险说明。', notesEn: 'See the insurance note in Travel Notes.' },
+      { type: 'sim', title: '漫游 / eSIM（每人自行安排）/ Roaming or eSIM (each person)', notesZh: '保留马来西亚号码漫游，方便收银行短信验证码。', notesEn: 'Keep your Malaysian number on roaming to receive bank SMS codes.' }
+    ];
+    return rows.map(function (r) { return normEntity('bookings', r); });
+  }
+
+  function seedExpenses() {
+    return [
+      normEntity('expenses', { date: '', item: '去程机票 8 人（MU874＋FM9502）/ Outbound flights, 8 people', cat: 'flight', currency: 'MYR', amount: 5272, method: 'other', notes: '按提供的总额记录 / Total as given' }),
+      normEntity('expenses', { date: '', item: '回程机票 8 人（MU2379＋MU5095）/ Return flights, 8 people', cat: 'flight', currency: 'MYR', amount: 8320, method: 'other', notes: '按提供的总额记录 / Total as given' })
+    ];
+  }
+
+  function seedNotes() {
+    const rows = [
+      { date: '2026-12-02', type: 'reminder', important: true, tags: '导游, guide, 航班, flight', title: '告诉导游实际航班时间 / Tell the guide the real flight times',
+        content: '导游原表写 12/17 18:00 接机，但 FM9502 是 14:15 到郑州新郑 T2。\n12/26 送机：MU2379 18:20 从西安咸阳 T5 起飞，约 15:30 前要到机场。\n\nThe guide’s plan says pick-up at 18:00 on 17 Dec, but FM9502 lands at Zhengzhou T2 at 14:15.\nDrop-off on 26 Dec: MU2379 leaves Xi’an T5 at 18:20 – we must be at the airport by about 15:30.' },
+      { date: '2026-12-22', type: 'reminder', important: true, tags: '华山, Mount Hua', title: '华山分组方案 / Mount Hua group plan',
+        content: 'A 组（体力好）：西峰索道上 → 西峰 → 南峰 → 东峰 → 中峰 → 北峰 → 北峰索道下。\nB 组（姨丈等膝盖不好或想轻松的人）：北峰索道上下，只走北峰附近。\n会合点：北峰索道下站。\n最晚下山时间：比北峰索道冬季末班至少早 1.5 小时。\n\nGroup A (fit): West Peak cable car up → West → South → East → Middle → North Peak → North Peak cable car down.\nGroup B (uncle with weak knees, or anyone who wants an easy day): North Peak cable car up and down, short walk only.\nMeeting point: North Peak cable car lower station.\nCome down at least 1.5 hours before the last North Peak cable car.' },
+      { date: '', type: 'emergency', important: true, tags: '紧急, emergency', title: '紧急电话 / Emergency numbers',
+        content: '报警 Police：110\n急救 Ambulance：120\n火警 Fire：119\n移民管理服务热线 Immigration hotline：12367（河南 Henan 0371-12367；陕西 Shaanxi 029-12367）\n马来西亚驻华使领馆 Malaysian Embassy / Consulates in China：请到马来西亚外交部（KLN）官网核对电话 / check the phone number on the KLN website\n当地导游 Local guide：待填写 / to be added\n保险 24 小时热线 Insurance 24-hour hotline：待填写 / to be added' },
+      { date: '', type: 'cost', important: false, tags: '预算, budget', title: '预算检查 / Budget check',
+        content: '每人预算 RM 4,000–5,000（含机票）。9 人约 RM 36,000–45,000。\n机票（8 人）：去程 RM 5,272 + 回程 RM 8,320 = RM 13,592，约 RM 1,699 / 人。二舅机票另计。\n剩余约 RM 2,300–3,300 / 人，用于酒店、餐饮、门票、市内交通、保险、网络和导游费。\n导游费用还不知道，这是预算最大的未知数。预算偏紧。\n\nBudget per person: RM 4,000–5,000 including flights. For 9 people: about RM 36,000–45,000.\nFlights for 8: RM 13,592, about RM 1,699 each. Second Uncle’s flights are extra.\nAbout RM 2,300–3,300 each is left for hotels, food, tickets, local transport, insurance, phone data and the guide.\nThe guide fee is not known yet – this is the biggest unknown. The budget is tight.' },
+      { date: '', type: 'todo', important: false, tags: '保险, insurance', title: '旅游保险怎么买 / How to buy travel insurance',
+        content: '建议购买。出发前在马来西亚保险公司或银行网站在线购买；9 人可比较家庭 / 团体计划。\n要包含：海外医疗与住院、紧急送医、行程取消、航班延误和误机（有两次过夜转机）、行李延误或遗失、个人责任。\n要检查：目的地包含中国；日期 12/16–12/27；一般登山步道（华山）没有被除外；已有的身体问题（例如膝盖）通常不保；如果机票用信用卡付款，看看该卡是否附送旅游保险。\n\nRecommended. Buy online before the trip from a Malaysian insurer or bank. For 9 people, compare family / group plans.\nIt should cover: overseas medical and hospital, emergency evacuation, trip cancellation, flight delay and missed connection (we have two overnight transfers), baggage delay or loss, personal liability.\nCheck: China is included; dates 16–27 Dec; normal mountain walking (Mount Hua) is not excluded; existing health problems (such as knees) are usually not covered; your credit card may give free travel insurance if you paid the flights with it.' },
+      { date: '', type: 'reminder', important: false, tags: '行李, baggage', title: '托运行李额度 / Baggage allowance',
+        content: '行李额度看机票类别，请在 Trip.com 订单的「行李」或东航网站「我的行程」查看每一段。\n昆明（入境）和杭州（过夜）都要提取行李再托运。\n如果国内段是单独的机票，额度可能比国际段少。\n充电宝、打火机不能托运。9 人行李多，请确认导游的车放得下。\n\nThe allowance depends on the fare type. Check each flight in the Trip.com booking (“Baggage”) or on China Eastern’s website (“My trip”).\nIn Kunming (entry) and Hangzhou (overnight) you collect your bags and check them in again.\nIf the domestic flights are separate tickets, the allowance may be smaller.\nPower banks and lighters cannot go in checked bags. 9 people have many bags – check the guide’s vehicle has space.' },
+      { date: '', type: 'restaurant', important: false, tags: '示例, example', title: '示例：餐厅评价 / Example: restaurant review',
+        content: '这是示例，可以删除。在这里写餐厅名称、吃了什么、价格和评分。\nThis is an example – you can delete it. Write the restaurant name, what you ate, the price and your rating.' }
+    ];
+    return rows.map(function (r) { return normEntity('notes', r); });
+  }
+
+  function seedState() {
+    const s = blankState();
+    s.trip = normTrip({
+      nameZh: '河南＋华山＋西安 家庭之旅',
+      nameEn: 'Henan, Mount Hua & Xi’an Family Trip',
+      start: '2026-12-16',
+      end: '2026-12-27',
+      companions: [
+        'TUNG GIIM HORNG（29）',
+        'GIAM YI LING（28）',
+        'YAP BEE ENG（54）— 订票联系人 / Booking contact',
+        'LIM ADY KIAN RONG（27）',
+        'TAN LEE PENG（37）',
+        'TAN SIEW TIENG（39）',
+        'LIM SOON CHONG（56）',
+        'LIM JIAN HAN（17）',
+        '二舅 / Second Uncle（1970 年生 / born 1970）— 姓名待确认 / name to be confirmed'
+      ].join('\n'),
+      cities: [
+        '吉隆坡 Kuala Lumpur',
+        '昆明 Kunming（转机过夜 / overnight transfer）',
+        '郑州 Zhengzhou',
+        '开封 Kaifeng',
+        '登封·少林寺 Dengfeng (Shaolin Temple)',
+        '洛阳 Luoyang',
+        '华山 Mount Hua',
+        '临潼 Lintong',
+        '西安 Xi’an',
+        '杭州 Hangzhou（转机过夜 / overnight transfer）'
+      ].join('\n'),
+      remindersZh: [
+        '告诉导游：12/17 实际 14:15 到郑州新郑 T2（导游表写 18:00）；12/26 航班 18:20 从西安咸阳 T5 起飞，约 15:30 前到机场。',
+        '二舅机票还没买：请尽快买同样四段航班。',
+        '全部酒店还没订（9 人），包括昆明、杭州机场过夜酒店。',
+        '护照有效期至少 6 个月（到 2027 年 6 月中旬以后）。',
+        '国内航班的充电宝需有 3C 标识（待确认最新规定），只能随身带。',
+        '华山：姨丈膝盖不好，建议走「北上北下」；其他人可「西上北下」，在北峰索道会合。',
+        '陕西历史博物馆（12/25）和兵马俑都要提前实名预约。',
+        '预算偏紧：导游费用待确认。'
+      ].join('\n'),
+      remindersEn: [
+        'Tell the guide: on 17 Dec we land at Zhengzhou T2 at 14:15 (guide’s plan says 18:00). On 26 Dec our flight leaves Xi’an T5 at 18:20 – be at the airport by about 15:30.',
+        'Second Uncle has no flight ticket yet: buy the same four flights soon.',
+        'No hotels are booked yet (9 people), including the airport hotels in Kunming and Hangzhou.',
+        'Passports must be valid for at least 6 more months (until mid-June 2027 or later).',
+        'Power banks on China domestic flights need the 3C mark (check the latest rules) and must stay in your hand bag.',
+        'Mount Hua: the uncle with weak knees should take the North Peak cable car up and down. Others can go up by the West Peak cable car and meet at the North Peak cable car.',
+        'Shaanxi History Museum (25 Dec) and the Terracotta Warriors need booking in advance with passport names.',
+        'The budget is tight: the guide fee is still unknown.'
+      ].join('\n'),
+      emergency: [
+        '报警 Police：110',
+        '急救 Ambulance：120',
+        '火警 Fire：119',
+        '移民管理服务热线 Immigration hotline：12367（河南 Henan 0371-12367；陕西 Shaanxi 029-12367）',
+        '当地导游 Local guide：电话待填写 / phone to be added',
+        '马来西亚驻华使领馆 Malaysian Embassy / Consulates：请在 KLN 官网核对电话 / check the phone on the KLN website',
+        '保险 24 小时热线 Insurance hotline：待填写 / to be added'
+      ].join('\n')
+    });
+    s.settings = normSettings({ budget: 36000, rate: 0.6, theme: 'auto' });
+    s.itinerary = seedItinerary();
+    s.checklist = seedChecklist();
+    s.places = seedPlaces();
+    s.bookings = seedBookings();
+    s.expenses = seedExpenses();
+    s.notes = seedNotes();
+    return s;
+  }
+
+  /* ===================== Storage ===================== */
+  function storageAvailable() {
+    try {
+      const k = '__trip_test__';
+      window.localStorage.setItem(k, '1');
+      window.localStorage.removeItem(k);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  function loadState() {
+    if (!storageOK) return null;
+    try {
+      const raw = window.localStorage.getItem(STORE_KEY);
+      if (!raw) return null;
+      return normalizeState(JSON.parse(raw));
+    } catch (e) {
+      return null;
+    }
+  }
+  function save() {
+    if (!storageOK) return false;
+    try {
+      window.localStorage.setItem(STORE_KEY, JSON.stringify(state));
+      return true;
+    } catch (e) {
+      toast(both('errSave'));
+      return false;
+    }
+  }
+  function commit(msgKey, focusFk) {
+    save();
+    if (focusFk) pendingFocus = focusFk;
+    render();
+    if (msgKey) toast(t(msgKey));
+  }
+
+  /* ===================== UI building blocks ===================== */
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(function () { el.classList.remove('show'); }, 2600);
+  }
+  function biNode(zh, en, tag, cls) {
+    const primary = pick(zh, en);
+    const usedEn = lang === 'en' ? !!en : !zh;
+    const secondary = lang === 'en' ? zh : en;
+    const showSec = secondary && secondary !== primary;
+    return h(tag || 'span', cls ? { class: cls } : null,
+      h('span', { lang: langAttr(usedEn ? 'en' : 'zh') }, primary || t('noTitle')),
+      showSec ? h('span', { class: 'secondary', lang: langAttr(lang === 'en' ? 'zh' : 'en') }, secondary) : null);
+  }
+  function pageHead(p) {
+    const v = T['nav_' + p];
+    return h('h2', { class: 'page-title' },
+      h('span', null, lang === 'en' ? v[1] : v[0]),
+      h('span', { class: 'secondary', lang: langAttr(otherLang()) }, lang === 'en' ? v[0] : v[1]));
+  }
+  function catTitle(key) {
+    const v = T[key] || [key, key];
+    return h('h3', { class: 'card-title' }, lang === 'en' ? v[1] : v[0], h('span', { class: 'secondary', lang: langAttr(otherLang()) }, lang === 'en' ? v[0] : v[1]));
+  }
+  function badge(text, kind) { return h('span', { class: 'badge' + (kind ? ' ' + kind : '') }, text); }
+  function emptyMsg(text) { return h('p', { class: 'empty' }, text); }
+  function dl(rows) {
+    const kids = [];
+    rows.forEach(function (r) {
+      const v = r[1];
+      if (v === null || v === undefined || v === '') return;
+      kids.push(h('dt', null, r[0]), h('dd', null, v));
+    });
+    return kids.length ? h('dl', { class: 'dl' }, kids) : null;
+  }
+  function bar(p, label, over) {
+    const val = Math.max(0, Math.min(100, safeNum(p)));
+    const outer = h('div', {
+      class: 'bar' + (over ? ' over' : (val >= 100 ? ' full' : '')), role: 'progressbar',
+      'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(val), 'aria-label': label
+    });
+    const fill = h('span');
+    fill.style.width = val + '%';
+    outer.appendChild(fill);
+    return outer;
+  }
+  function progBlock(label, a, b) {
+    const p = pct(a, b);
+    return h('div', { class: 'prog' },
+      h('div', { class: 'prog-head' }, label ? h('span', null, label) : null, h('span', null, tf('progressLine', { a: a, b: b, p: p }))),
+      bar(p, label || tf('progressLine', { a: a, b: b, p: p })));
+  }
+  function card(titleKey) {
+    const kids = Array.prototype.slice.call(arguments, 1);
+    return h('section', { class: 'card' }, h('h3', { class: 'card-title' }, t(titleKey)), kids);
+  }
+  function linkBtn(url, labelKey) {
+    const u = safeUrl(url);
+    if (!u) return null;
+    return h('a', { href: u, target: '_blank', rel: 'noopener noreferrer', class: 'btn btn-secondary btn-sm', 'aria-label': t(labelKey) + ' (' + t('newTab') + ')' }, t(labelKey));
+  }
+  function phoneNode(phone) {
+    if (!phone) return '';
+    const tel = String(phone).replace(/[^\d+]/g, '');
+    return tel ? h('a', { href: 'tel:' + tel }, phone) : phone;
+  }
+  function itemActions(kind, item, label) {
+    if (ui.printMode) return null;
+    return h('div', { class: 'actions item-actions' },
+      h('button', { type: 'button', class: 'btn btn-secondary btn-sm', 'data-fk': 'e-' + item.id, 'aria-label': t('btnEdit') + ': ' + (label || t('noTitle')), onclick: function () { openForm(kind, item); } }, t('btnEdit')),
+      h('button', { type: 'button', class: 'btn btn-danger btn-sm', 'data-fk': 'd-' + item.id, 'aria-label': t('btnDelete') + ': ' + (label || t('noTitle')), onclick: function () { deleteItem(kind, item.id); } }, t('btnDelete')));
+  }
+  function addButton(kind) {
+    return h('button', { type: 'button', class: 'btn', 'data-fk': 'add-' + kind, onclick: function () { openForm(kind, null); } }, t('add_' + kind));
+  }
+  function selectFilter(id, labelKey, value, options, onChange) {
+    const sel = h('select', { id: id, 'data-fk': id, onchange: function (e) { onChange(e.target.value); } },
+      options.map(function (o) { return h('option', { value: o[0] }, o[1]); }));
+    sel.value = value;
+    return h('div', { class: 'field' }, h('label', { for: id }, t(labelKey)), sel);
+  }
+  function statusCheck(obj, key, labelKey) {
+    return h('label', { class: 'check-row' },
+      h('input', { type: 'checkbox', checked: obj[key] === true, 'data-fk': key + '-' + obj.id, onchange: function (e) { obj[key] = e.target.checked; commit('saved'); } }),
+      h('span', null, t(labelKey)));
+  }
+  function deleteItem(kind, id) {
+    if (!window.confirm(t('confirmDelete'))) return;
+    state[kind] = state[kind].filter(function (x) { return x.id !== id; });
+    commit('deleted', 'add-' + kind);
+  }
+  function mount(sec, nodes) {
+    clear(sec);
+    appendKid(sec, nodes);
+  }
+
+  /* ===================== Derived data ===================== */
+  function itinKey(i) { return (i.date || '9999-12-31') + 'T' + (i.start || '99:99') + (i.end || '99:99'); }
+  function sortedItin() {
+    return state.itinerary.slice().sort(function (a, b) {
+      const x = itinKey(a), y = itinKey(b);
+      return x < y ? -1 : (x > y ? 1 : 0);
+    });
+  }
+  function nextItem() {
+    const now = new Date();
+    const list = sortedItin().filter(function (i) { return !i.alt && i.date; });
+    for (let k = 0; k < list.length; k++) {
+      const i = list[k];
+      if (i.visited) continue;
+      const end = i.end ? dtOf(i.date, i.end) : (i.start ? dtOf(i.date, i.start) : dtOf(i.date, '23:59'));
+      if (end && end.getTime() >= now.getTime()) return i;
+    }
+    return null;
+  }
+  function currentCity() {
+    const today = todayISO();
+    const tr = state.trip;
+    if (tr.start && today < tr.start) return { text: t('notDeparted') };
+    if (tr.end && today > tr.end) return { text: t('tripEnded') };
+    const items = sortedItin().filter(function (i) { return !i.alt && i.date === today; });
+    if (!items.length) return { text: t('tbc') };
+    const now = new Date();
+    let cur = items[0];
+    items.forEach(function (i) {
+      const s = i.start ? dtOf(i.date, i.start) : null;
+      if (s && s.getTime() <= now.getTime()) cur = i;
+    });
+    if (!cur.cityZh && !cur.cityEn) return { text: t('tbc') };
+    return { zh: cur.cityZh, en: cur.cityEn };
+  }
+  function toMYR(e, rate) { return e.currency === 'MYR' ? safeNum(e.amount) : safeNum(e.amount) * rate; }
+  function budgetSummary() {
+    const rate = state.settings.rate;
+    const budget = safeNum(state.settings.budget);
+    const used = state.expenses.reduce(function (sum, e) { return sum + toMYR(e, rate); }, 0);
+    const left = budget - used;
+    return { budget: budget, used: used, left: left, rate: rate, over: budget > 0 && used > budget, pct: budget > 0 ? Math.min(100, Math.round((used / budget) * 100)) : 0 };
+  }
+  function payerNames() {
+    return lines(state.trip.companions).map(function (l) { return l.split(/[（(—]/)[0].trim(); }).filter(Boolean);
+  }
+
+  /* ===================== Page: Overview ===================== */
+  function dateRangeNode(start, end) {
+    if (!start && !end) return t('tbc');
+    const mk = function (l) { return (fmtDate(start, l) || t('tbc')) + ' – ' + (fmtDate(end, l) || t('tbc')); };
+    return h('span', null, h('span', null, mk(lang)), h('span', { class: 'secondary', lang: langAttr(otherLang()) }, mk(otherLang())));
+  }
+  function listCard(titleKey, items, cls) {
+    return h('section', { class: 'card' + (cls ? ' ' + cls : '') },
+      h('h3', { class: 'card-title' }, t(titleKey)),
+      items.length ? h('ul', { class: 'plain-list' }, items.map(function (x) { return h('li', null, x); })) : emptyMsg(t('emptyList')));
+  }
+  function renderOverview(sec) {
+    const tr = state.trip;
+    const n = [pageHead('overview')];
+    if (!storageOK) n.push(h('div', { class: 'notice', role: 'alert' }, both('storageWarn')));
+
+    const days = daysBetween(tr.start, tr.end);
+    const dur = (days !== null && days >= 0) ? tf('daysNights', { d: days + 1, n: days }) : t('tbc');
+    const people = lines(tr.companions).length;
+    n.push(h('section', { class: 'card hero' },
+      h('h3', { class: 'hero-title' }, biNode(tr.nameZh, tr.nameEn)),
+      dl([[t('ov_dates'), dateRangeNode(tr.start, tr.end)], [t('ov_days'), dur], [t('ov_companions'), people ? tf('peopleCount', { n: people }) : t('tbc')]]),
+      ui.printMode ? null : h('div', { class: 'actions no-print' },
+        h('button', { type: 'button', class: 'btn btn-secondary', 'data-fk': 'edit-trip', onclick: function () { openForm('trip', state.trip); } }, t('ov_editTrip')))));
+
+    const next = nextItem();
+    const city = currentCity();
+    const today = todayISO();
+    const nextNode = next ? h('span', null,
+      h('strong', null, fmtDate(next.date) + (next.start ? ' ' + next.start : '')),
+      biNode(next.titleZh, next.titleEn, 'span', 'secondary-wrap'),
+      (next.cityZh || next.cityEn) ? h('span', { class: 'secondary' }, pick(next.cityZh, next.cityEn)) : null) : t('noNext');
+
+    const ckAll = state.checklist.length;
+    const ckDone = state.checklist.filter(function (c) { return c.done; }).length;
+    const it = state.itinerary.filter(function (i) { return !i.alt; });
+    const itDone = it.filter(function (i) { return i.visited; }).length;
+    const plDone = state.places.filter(function (p) { return p.visited; }).length;
+    const b = budgetSummary();
+    const budgetText = b.budget > 0
+      ? tf('usedOf', { a: fmtMoney(b.used, 'MYR'), b: fmtMoney(b.budget, 'MYR'), p: b.pct })
+      : tf('spentOnly', { a: fmtMoney(b.used, 'MYR') });
+
+    n.push(h('div', { class: 'grid grid-2' },
+      card('ov_now',
+        dl([
+          [t('ov_today'), h('span', null, fmtDate(today), h('span', { class: 'secondary' }, fmtDate(today, otherLang())))],
+          [t('ov_city'), city.text ? city.text : biNode(city.zh, city.en)],
+          [t('ov_next'), nextNode]
+        ]),
+        (next && !ui.printMode) ? h('div', { class: 'actions no-print' },
+          h('button', { type: 'button', class: 'btn btn-secondary', onclick: function () { goPage('itinerary'); } }, t('goItinerary'))) : null),
+      card('ov_progress',
+        progBlock(t('ov_checkProgress'), ckDone, ckAll),
+        progBlock(t('ov_itinProgress'), itDone, it.length),
+        progBlock(t('ov_placeProgress'), plDone, state.places.length),
+        h('div', { class: 'prog' },
+          h('div', { class: 'prog-head' }, h('span', null, t('ov_budget')), h('span', null, budgetText)),
+          b.budget > 0 ? bar(b.pct, t('ov_budget'), b.over) : null))));
+
+    const flights = state.bookings.filter(function (x) { return x.type === 'flight'; }).sort(bookingSort).map(function (x) {
+      return h('span', null, h('strong', null, x.date ? fmtDate(x.date) + (x.time ? ' ' + x.time : '') : t('dateTBC')), h('br'), x.title || t('noTitle'));
+    });
+    const hotels = state.bookings.filter(function (x) { return x.type === 'hotel'; }).sort(bookingSort).map(function (x) {
+      return h('span', null, x.title || t('noTitle'), ' ',
+        x.confirmed ? badge('✓ ' + t('fConfirmed'), 'ok') : badge(t('notBooked'), 'warn'),
+        x.date ? h('span', { class: 'secondary' }, fmtDate(x.date)) : null);
+    });
+    const reminders = lines(lang === 'en' ? (tr.remindersEn || tr.remindersZh) : (tr.remindersZh || tr.remindersEn));
+    state.notes.filter(function (x) { return x.important && x.title; }).forEach(function (x) { reminders.push('★ ' + x.title); });
+
+    n.push(h('div', { class: 'grid grid-2' },
+      listCard('ov_reminders', reminders, 'card-warn'),
+      listCard('ov_emergency', lines(tr.emergency)),
+      listCard('ov_companions', lines(tr.companions)),
+      listCard('ov_cities', lines(tr.cities)),
+      listCard('ov_flights', flights),
+      listCard('ov_hotels', hotels)));
+
+    if (!ui.printMode) {
+      n.push(h('section', { class: 'card no-print' },
+        h('h3', { class: 'card-title' }, t('ov_data')),
+        h('ul', { class: 'info-list' }, ['dataInfo1', 'dataInfo2', 'dataInfo3', 'dataInfo4', 'dataInfo5'].map(function (k) { return h('li', null, t(k)); })),
+        h('div', { class: 'actions' },
+          h('button', { type: 'button', class: 'btn', 'data-fk': 'btn-export', onclick: exportBackup }, t('btnExport')),
+          h('button', { type: 'button', class: 'btn btn-secondary', 'data-fk': 'btn-import', onclick: function () { $('importFile').click(); } }, t('btnImport')),
+          h('button', { type: 'button', class: 'btn btn-secondary', 'data-fk': 'btn-print', onclick: doPrint }, t('btnPrint')),
+          h('button', { type: 'button', class: 'btn btn-secondary', 'data-fk': 'btn-restore', onclick: restoreDefault }, t('btnRestore')),
+          h('button', { type: 'button', class: 'btn btn-danger', 'data-fk': 'btn-clear', onclick: clearAll }, t('btnClear')))));
+    }
+    mount(sec, n);
+  }
+
+  /* ===================== Page: Itinerary ===================== */
+  function plainTitle(i) { return pick(i.titleZh, i.titleEn) || t('noTitle'); }
+  function itinCard(i) {
+    const timeText = i.start ? (i.start + (i.end ? ' – ' + i.end : '')) : (i.end ? '– ' + i.end : t('timeTBC'));
+    const bookingBadge = i.booking === 'needed' ? badge(t('bs_needed'), 'warn')
+      : i.booking === 'booked' ? badge('✓ ' + t('bs_booked'), 'ok')
+        : i.booking === 'tbc' ? badge(t('bs_tbc'), 'info') : null;
+    const notesNode = (i.notesZh || i.notesEn) ? biNode(i.notesZh, i.notesEn, 'span', 'pre') : '';
+    return h('article', { class: 'item' + (i.visited ? ' is-done' : '') + (i.alt ? ' is-alt' : '') },
+      h('div', { class: 'item-top' },
+        h('span', { class: 'time' }, timeText),
+        h('label', { class: 'check-row' },
+          h('input', { type: 'checkbox', checked: i.visited, 'data-fk': 'v-' + i.id, 'aria-label': t('visited') + ': ' + plainTitle(i), onchange: function (e) { i.visited = e.target.checked; commit('saved'); } }),
+          h('span', null, t('visited')))),
+      h('h4', { class: 'item-title' }, biNode(i.titleZh, i.titleEn)),
+      h('div', { class: 'badges' },
+        (i.cityZh || i.cityEn) ? badge(pick(i.cityZh, i.cityEn)) : null,
+        i.alt ? badge(t('badgeAlt'), 'warn') : null,
+        bookingBadge,
+        i.visited ? badge('✓ ' + t('visited'), 'ok') : null),
+      dl([
+        [t('fAddress'), i.address], [t('fTransport'), i.transport], [t('fTravelTime'), i.travelTime], [t('fStay'), i.stay],
+        [t('fHours'), i.hours], [t('fCost'), i.cost], [t('fRef'), i.ref], [t('fNotes'), notesNode]
+      ]),
+      h('div', { class: 'actions' }, linkBtn(i.mapUrl, 'btnOpenMap'), linkBtn(i.webUrl, 'btnOpenWeb')),
+      itemActions('itinerary', i, plainTitle(i)));
+  }
+  function dayHeader(date, list) {
+    if (!date) return h('h3', { class: 'day-head' }, h('span', { class: 'day-date' }, t('noDate')));
+    const n = state.trip.start ? daysBetween(state.trip.start, date) : null;
+    const cities = [];
+    list.forEach(function (i) {
+      if (i.alt) return;
+      const c = pick(i.cityZh, i.cityEn);
+      if (c && cities[cities.length - 1] !== c) cities.push(c);
+    });
+    return h('h3', { class: 'day-head' },
+      (n !== null && n >= 0) ? h('span', { class: 'day-n' }, tf('dayN', { n: n + 1 })) : null,
+      h('span', { class: 'day-date' }, fmtDate(date), h('span', { class: 'secondary', lang: langAttr(otherLang()) }, fmtDate(date, otherLang()))),
+      cities.length ? h('span', { class: 'day-cities' }, cities.join(' → ')) : null);
+  }
+  function renderItinerary(sec) {
+    const n = [pageHead('itinerary')];
+    const today = todayISO();
+    if (!ui.printMode) {
+      n.push(h('div', { class: 'toolbar no-print' },
+        addButton('itinerary'),
+        h('div', { class: 'seg', role: 'group', 'aria-label': t('it_filter') },
+          h('button', { type: 'button', 'aria-pressed': String(!ui.itinToday), 'data-fk': 'itin-all', onclick: function () { ui.itinToday = false; render(); } }, t('it_showAll')),
+          h('button', { type: 'button', 'aria-pressed': String(ui.itinToday), 'data-fk': 'itin-today', onclick: function () { ui.itinToday = true; render(); } }, t('it_today'))),
+        h('label', { class: 'check-row' },
+          h('input', { type: 'checkbox', checked: ui.showAlt, 'data-fk': 'itin-alt', onchange: function (e) { ui.showAlt = e.target.checked; render(); } }),
+          h('span', null, t('it_showAlt')))));
+    }
+    let items = sortedItin();
+    const todayOnly = ui.itinToday && !ui.printMode;
+    if (todayOnly) items = items.filter(function (i) { return i.date === today; });
+    if (!ui.showAlt && !ui.printMode) items = items.filter(function (i) { return !i.alt; });
+
+    if (!items.length) {
+      n.push(emptyMsg(todayOnly ? t('it_noToday') + ' ' + fmtDate(today) : t('it_empty')));
+    } else {
+      const groups = [];
+      items.forEach(function (i) {
+        const key = i.date || '';
+        let g = groups[groups.length - 1];
+        if (!g || g.key !== key) { g = { key: key, items: [] }; groups.push(g); }
+        g.items.push(i);
+      });
+      groups.forEach(function (g) {
+        n.push(dayHeader(g.key, g.items));
+        g.items.forEach(function (i) { n.push(itinCard(i)); });
+      });
+    }
+    mount(sec, n);
+  }
+
+  /* ===================== Page: Checklist ===================== */
+  const PRIORITY_ORDER = { high: 0, medium: 1, low: 2 };
+  function checkSort(a, b) {
+    const p = PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority];
+    if (p !== 0) return p;
+    const x = a.due || '9999-12-31', y = b.due || '9999-12-31';
+    return x < y ? -1 : (x > y ? 1 : 0);
+  }
+  function checkItem(c) {
+    const today = todayISO();
+    const overdue = !c.done && c.due && c.due < today;
+    const prKind = c.priority === 'high' ? 'warn' : (c.priority === 'medium' ? 'info' : '');
+    return h('li', { class: 'item check-item' + (c.done ? ' is-done' : '') },
+      h('label', { class: 'check-row block' },
+        h('input', { type: 'checkbox', checked: c.done, 'data-fk': 'c-' + c.id, onchange: function (e) { c.done = e.target.checked; commit('saved'); } }),
+        h('span', { class: 'check-text' }, biNode(c.textZh, c.textEn))),
+      h('div', { class: 'badges' },
+        badge(t('pr_' + c.priority), prKind),
+        c.due ? badge(t('due') + fmtDate(c.due), overdue ? 'danger' : '') : null,
+        overdue ? badge(t('overdue'), 'danger') : null,
+        c.done ? badge('✓ ' + t('fDone'), 'ok') : null),
+      c.notes ? h('p', { class: 'pre muted' }, c.notes) : null,
+      itemActions('checklist', c, pick(c.textZh, c.textEn)));
+  }
+  function renderChecklist(sec) {
+    const n = [pageHead('checklist')];
+    const all = state.checklist;
+    const done = all.filter(function (c) { return c.done; }).length;
+    n.push(h('section', { class: 'card' }, h('h3', { class: 'card-title' }, t('ck_overall')), progBlock('', done, all.length)));
+    if (!ui.printMode) {
+      n.push(h('div', { class: 'toolbar no-print' },
+        addButton('checklist'),
+        selectFilter('flt-check', 'ck_filter', ui.checkCat, [['all', t('all')]].concat(CHECK_CATS.map(function (c) { return [c, t('cat_' + c)]; })),
+          function (v) { ui.checkCat = v; render(); })));
+    }
+    const cats = (ui.checkCat === 'all' || ui.printMode) ? CHECK_CATS : [ui.checkCat];
+    cats.forEach(function (cat) {
+      const items = all.filter(function (c) { return c.cat === cat; }).sort(checkSort);
+      const d = items.filter(function (c) { return c.done; }).length;
+      n.push(h('section', { class: 'card' },
+        catTitle('cat_' + cat),
+        items.length ? progBlock('', d, items.length) : null,
+        items.length ? h('ul', { class: 'check-list' }, items.map(checkItem)) : emptyMsg(t('ck_empty'))));
+    });
+    mount(sec, n);
+  }
+
+  /* ===================== Page: Places ===================== */
+  function placeCard(p) {
+    const ratingNode = p.rating > 0
+      ? h('span', { 'aria-label': p.rating + ' / 5' }, '★'.repeat(p.rating) + '☆'.repeat(5 - p.rating))
+      : t('rating0');
+    return h('article', { class: 'item' + (p.visited ? ' is-done' : '') },
+      h('div', { class: 'badges' },
+        badge(t('pc_' + p.cat), 'info'),
+        p.city ? badge(p.city) : null,
+        p.want ? badge(t('st_want'), 'warn') : null,
+        p.visited ? badge('✓ ' + t('st_visited'), 'ok') : null),
+      h('h4', { class: 'item-title' }, biNode(p.nameZh, p.nameEn)),
+      dl([
+        [t('fAddress'), p.address], [t('fHours'), p.hours], [t('fPhone'), phoneNode(p.phone)], [t('fPlaceCost'), p.cost],
+        [t('fFood'), p.food], [t('fTips'), p.tips ? h('span', { class: 'pre' }, p.tips) : ''], [t('fRating'), ratingNode],
+        [t('fMyNotes'), p.notes ? h('span', { class: 'pre' }, p.notes) : '']
+      ]),
+      h('div', { class: 'status-row' }, statusCheck(p, 'want', 'fWant'), statusCheck(p, 'visited', 'fBeen')),
+      h('div', { class: 'actions' }, safeUrl(p.mapUrl) ? linkBtn(p.mapUrl, 'btnOpenMap') : h('span', { class: 'muted' }, t('noMap'))),
+      itemActions('places', p, pick(p.nameZh, p.nameEn)));
+  }
+  function renderPlaces(sec) {
+    const n = [pageHead('places')];
+    if (!ui.printMode) {
+      n.push(h('div', { class: 'toolbar no-print' },
+        addButton('places'),
+        selectFilter('flt-place-cat', 'pl_filterCat', ui.placeCat, [['all', t('all')]].concat(PLACE_CATS.map(function (c) { return [c, t('pc_' + c)]; })),
+          function (v) { ui.placeCat = v; render(); }),
+        selectFilter('flt-place-status', 'pl_filterStatus', ui.placeStatus,
+          [['all', t('st_all')], ['want', t('st_want')], ['visited', t('st_visited')], ['notVisited', t('st_notVisited')]],
+          function (v) { ui.placeStatus = v; render(); })));
+    }
+    const list = state.places.filter(function (p) {
+      if (ui.printMode) return true;
+      if (ui.placeCat !== 'all' && p.cat !== ui.placeCat) return false;
+      if (ui.placeStatus === 'want' && !p.want) return false;
+      if (ui.placeStatus === 'visited' && !p.visited) return false;
+      if (ui.placeStatus === 'notVisited' && p.visited) return false;
+      return true;
+    });
+    n.push(list.length ? h('div', { class: 'grid grid-2 grid-3' }, list.map(placeCard)) : emptyMsg(t('pl_empty')));
+    mount(sec, n);
+  }
+
+  /* ===================== Page: Bookings ===================== */
+  function bookingSort(a, b) {
+    const x = (a.date || '9999-12-31') + (a.time || '99:99'), y = (b.date || '9999-12-31') + (b.time || '99:99');
+    return x < y ? -1 : (x > y ? 1 : 0);
+  }
+  function bookingCard(b) {
+    return h('article', { class: 'item' + (b.used ? ' is-done' : '') },
+      h('div', { class: 'item-top' },
+        h('span', { class: 'time' }, b.date ? fmtDate(b.date) + (b.time ? ' ' + b.time : '') : t('dateTBC')),
+        badge(t('bt_' + b.type), 'info')),
+      h('h4', { class: 'item-title' }, b.title || t('noTitle')),
+      dl([
+        [t('fProvider'), b.provider], [t('fRef'), b.ref], [t('fAddress'), b.address], [t('fContact'), b.contact],
+        [t('fNotes'), (b.notesZh || b.notesEn) ? biNode(b.notesZh, b.notesEn, 'span', 'pre') : '']
+      ]),
+      h('div', { class: 'status-row' }, statusCheck(b, 'paid', 'fPaid'), statusCheck(b, 'confirmed', 'fConfirmed'), statusCheck(b, 'used', 'fUsed')),
+      h('div', { class: 'actions' }, linkBtn(b.url, 'btnOpenLink')),
+      itemActions('bookings', b, b.title));
+  }
+  function renderBookings(sec) {
+    const n = [pageHead('bookings'), h('div', { class: 'notice', role: 'note' }, t('bk_privacy'))];
+    if (!ui.printMode) {
+      n.push(h('div', { class: 'toolbar no-print' },
+        addButton('bookings'),
+        selectFilter('flt-book', 'bk_filter', ui.bookType, [['all', t('all')]].concat(BOOK_TYPES.map(function (c) { return [c, t('bt_' + c)]; })),
+          function (v) { ui.bookType = v; render(); })));
+    }
+    const list = state.bookings.filter(function (b) { return ui.printMode || ui.bookType === 'all' || b.type === ui.bookType; }).sort(bookingSort);
+    n.push(list.length ? h('div', { class: 'grid grid-2' }, list.map(bookingCard)) : emptyMsg(t('bk_empty')));
+    mount(sec, n);
+  }
+
+  /* ===================== Page: Expenses ===================== */
+  function sumBox(label, value, sub, over) {
+    return h('div', { class: 'summary-box' + (over ? ' over' : '') },
+      h('span', { class: 'label' }, label), h('span', { class: 'big-num' }, value), sub ? h('span', { class: 'secondary' }, sub) : null);
+  }
+  function statRow(label, myr, rate) {
+    return h('li', null, h('span', null, label),
+      h('span', { class: 'stat-val' }, fmtMoney(myr, 'MYR'), h('span', { class: 'secondary' }, '≈ ' + fmtMoney(myr / rate, 'CNY'))));
+  }
+  function budgetForm() {
+    const err = h('div', { class: 'form-errors', id: 'bud-err', role: 'alert' });
+    const bIn = h('input', { type: 'text', id: 'bud-budget', inputmode: 'decimal', autocomplete: 'off', value: String(state.settings.budget), 'aria-describedby': 'bud-budget-hint' });
+    const rIn = h('input', { type: 'text', id: 'bud-rate', inputmode: 'decimal', autocomplete: 'off', value: String(state.settings.rate), 'aria-describedby': 'bud-rate-hint' });
+    return h('form', {
+      class: 'form-grid no-print', novalidate: true, onsubmit: function (ev) {
+        ev.preventDefault();
+        const errs = [];
+        const b = parseAmount(bIn.value, true);
+        if (b.error) errs.push(b.error === 'errAmountLarge' ? 'errAmountLarge' : 'errBudget');
+        const rs = String(rIn.value || '').replace(/[,\s]/g, '');
+        const r = Number(rs);
+        const rateOk = rs !== '' && /^(\d+(\.\d+)?|\.\d+)$/.test(rs) && Number.isFinite(r) && r > 0 && r <= 1000;
+        if (!rateOk) errs.push('errRate');
+        bIn.setAttribute('aria-invalid', String(!!b.error));
+        rIn.setAttribute('aria-invalid', String(!rateOk));
+        clear(err);
+        if (errs.length) {
+          appendKid(err, [h('p', null, both('errFormTitle')), h('ul', null, errs.map(function (k) { return h('li', null, both(k)); }))]);
+          (b.error ? bIn : rIn).focus();
+          return;
+        }
+        state.settings.budget = b.value;
+        state.settings.rate = r;
+        commit('saved', 'bud-save');
+      }
+    },
+      h('div', { class: 'field' }, h('label', { for: 'bud-budget' }, t('fBudget')), bIn, h('span', { class: 'hint', id: 'bud-budget-hint' }, t('budgetHint'))),
+      h('div', { class: 'field' }, h('label', { for: 'bud-rate' }, t('fRate')), rIn, h('span', { class: 'hint', id: 'bud-rate-hint' }, t('rateHint'))),
+      h('div', { class: 'wide' }, err),
+      h('div', { class: 'wide' }, h('button', { type: 'submit', class: 'btn', 'data-fk': 'bud-save' }, t('btnSaveBudget'))));
+  }
+  function expenseCard(e, rate) {
+    const other = e.currency === 'MYR' ? fmtMoney(safeNum(e.amount) / rate, 'CNY') : fmtMoney(safeNum(e.amount) * rate, 'MYR');
+    return h('article', { class: 'item' },
+      h('div', { class: 'item-top' },
+        h('span', { class: 'time' }, e.date ? fmtDate(e.date) : t('dateTBC')),
+        h('span', { class: 'amount' }, fmtMoney(e.amount, e.currency))),
+      h('h4', { class: 'item-title' }, e.item || t('noTitle')),
+      h('p', { class: 'muted' }, '≈ ' + other),
+      h('div', { class: 'badges' },
+        badge(t('ec_' + e.cat), 'info'),
+        e.city ? badge(e.city) : null,
+        badge(t('fPayer') + ': ' + (e.payer || t('unknownPayer'))),
+        badge(t('pm_' + e.method))),
+      e.notes ? h('p', { class: 'pre' }, e.notes) : null,
+      itemActions('expenses', e, e.item));
+  }
+  function renderExpenses(sec) {
+    const n = [pageHead('expenses')];
+    const s = budgetSummary();
+    const rate = s.rate;
+    n.push(h('section', { class: 'card' },
+      h('h3', { class: 'card-title' }, t('ex_budgetCard')),
+      h('div', { class: 'summary-grid' },
+        sumBox(t('ex_total'), s.budget > 0 ? fmtMoney(s.budget, 'MYR') : t('ex_noBudget'), s.budget > 0 ? '≈ ' + fmtMoney(s.budget / rate, 'CNY') : ''),
+        sumBox(t('ex_used'), fmtMoney(s.used, 'MYR'), '≈ ' + fmtMoney(s.used / rate, 'CNY')),
+        s.budget > 0 ? sumBox(s.over ? t('ex_over') : t('ex_left'), fmtMoney(Math.abs(s.left), 'MYR'), '≈ ' + fmtMoney(Math.abs(s.left) / rate, 'CNY'), s.over) : null),
+      s.budget > 0 ? bar(s.pct, t('ov_budget'), s.over) : null,
+      h('p', { class: 'muted' }, tf('rateLine', { r: rate })),
+      ui.printMode ? null : budgetForm()));
+
+    const byCat = new Map();
+    const byPayer = new Map();
+    let totCNY = 0, totMYR = 0;
+    state.expenses.forEach(function (e) {
+      const m = toMYR(e, rate);
+      byCat.set(e.cat, (byCat.get(e.cat) || 0) + m);
+      const p = e.payer || t('unknownPayer');
+      byPayer.set(p, (byPayer.get(p) || 0) + m);
+      if (e.currency === 'CNY') totCNY += safeNum(e.amount); else totMYR += safeNum(e.amount);
+    });
+    if (state.expenses.length) {
+      const catRows = EXP_CATS.filter(function (c) { return byCat.has(c); }).map(function (c) { return statRow(t('ec_' + c), byCat.get(c), rate); });
+      const payerRows = Array.from(byPayer.entries()).sort(function (a, b) { return b[1] - a[1]; }).map(function (x) { return statRow(x[0], x[1], rate); });
+      n.push(h('div', { class: 'grid grid-2 grid-3' },
+        card('ex_byCat', h('ul', { class: 'stat-list' }, catRows)),
+        card('ex_byPayer', h('ul', { class: 'stat-list' }, payerRows)),
+        card('ex_byCur', h('ul', { class: 'stat-list' },
+          h('li', null, h('span', null, t('cur_CNY')), h('span', { class: 'stat-val' }, fmtMoney(totCNY, 'CNY'))),
+          h('li', null, h('span', null, t('cur_MYR')), h('span', { class: 'stat-val' }, fmtMoney(totMYR, 'MYR')))))));
+    }
+    if (!ui.printMode) n.push(h('div', { class: 'toolbar no-print' }, addButton('expenses')));
+    const list = state.expenses.slice().sort(function (a, b) {
+      const x = a.date || '0000-00-00', y = b.date || '0000-00-00';
+      return x < y ? 1 : (x > y ? -1 : 0);
+    });
+    n.push(h('section', { class: 'card' }, h('h3', { class: 'card-title' }, t('ex_list')),
+      list.length ? list.map(function (e) { return expenseCard(e, rate); }) : emptyMsg(t('ex_empty'))));
+    mount(sec, n);
+  }
+
+  /* ===================== Page: Notes ===================== */
+  function noteCard(nt) {
+    const tags = String(nt.tags || '').split(/[,，]/).map(function (s) { return s.trim(); }).filter(Boolean);
+    return h('article', { class: 'item' + (nt.important ? ' is-important' : '') },
+      h('div', { class: 'item-top' },
+        h('span', { class: 'time' }, nt.date ? fmtDate(nt.date) : t('dateTBC')),
+        h('span', { class: 'badges' }, badge(t('ntp_' + nt.type), 'info'), nt.important ? badge('★ ' + t('important'), 'warn') : null)),
+      h('h4', { class: 'item-title' }, nt.title || t('noTitle')),
+      nt.content ? h('p', { class: 'pre' }, nt.content) : null,
+      tags.length ? h('div', { class: 'badges' }, tags.map(function (tg) { return h('span', { class: 'tag' }, '#' + tg); })) : null,
+      itemActions('notes', nt, nt.title));
+  }
+  function filteredNotes() {
+    const q = ui.printMode ? '' : ui.noteQuery.trim().toLowerCase();
+    return state.notes.filter(function (nt) {
+      if (ui.printMode) return true;
+      if (ui.noteType !== 'all' && nt.type !== ui.noteType) return false;
+      if (ui.noteImportant && !nt.important) return false;
+      if (q) {
+        const hay = (nt.title + ' ' + nt.content + ' ' + nt.tags).toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    }).sort(function (a, b) {
+      const x = a.date || '0000-00-00', y = b.date || '0000-00-00';
+      return x < y ? 1 : (x > y ? -1 : 0);
+    });
+  }
+  function fillNotesList(box) {
+    clear(box);
+    const list = filteredNotes();
+    appendKid(box, list.length ? list.map(noteCard) : emptyMsg(t('nt_empty')));
+  }
+  function renderNotes(sec) {
+    const n = [pageHead('notes')];
+    const listBox = h('div', { id: 'notes-list' });
+    if (!ui.printMode) {
+      const search = h('input', {
+        type: 'search', id: 'note-search', 'data-fk': 'note-search', value: ui.noteQuery, autocomplete: 'off',
+        oninput: function (e) { ui.noteQuery = e.target.value; fillNotesList(listBox); }
+      });
+      n.push(h('div', { class: 'toolbar no-print' },
+        addButton('notes'),
+        selectFilter('flt-note', 'nt_filterType', ui.noteType, [['all', t('all')]].concat(NOTE_TYPES.map(function (c) { return [c, t('ntp_' + c)]; })),
+          function (v) { ui.noteType = v; render(); }),
+        h('div', { class: 'field' }, h('label', { for: 'note-search' }, t('nt_search')), search),
+        h('label', { class: 'check-row' },
+          h('input', { type: 'checkbox', checked: ui.noteImportant, 'data-fk': 'note-imp', onchange: function (e) { ui.noteImportant = e.target.checked; render(); } }),
+          h('span', null, t('nt_importantOnly')))));
+    }
+    fillNotesList(listBox);
+    n.push(listBox);
+    mount(sec, n);
+  }
+
+  const RENDER = {
+    overview: renderOverview, itinerary: renderItinerary, checklist: renderChecklist, places: renderPlaces,
+    bookings: renderBookings, expenses: renderExpenses, notes: renderNotes
+  };
+
+  /* ===================== Forms ===================== */
+  function sel(k, l, list, prefix) { return { k: k, l: l, type: 'select', opts: list, prefix: prefix }; }
+  const FORMS = {
+    trip: [
+      { k: 'nameZh', l: 'fTripNameZh' }, { k: 'nameEn', l: 'fTripNameEn' },
+      { k: 'start', l: 'fStartDate', type: 'date' }, { k: 'end', l: 'fEndDate', type: 'date' },
+      { k: 'companions', l: 'fCompanions', type: 'textarea', wide: true, rows: 6 },
+      { k: 'cities', l: 'fCities', type: 'textarea', wide: true, rows: 5 },
+      { k: 'remindersZh', l: 'fRemZh', type: 'textarea', wide: true, rows: 5 },
+      { k: 'remindersEn', l: 'fRemEn', type: 'textarea', wide: true, rows: 5 },
+      { k: 'emergency', l: 'fEmergency', type: 'textarea', wide: true, rows: 5 }
+    ],
+    itinerary: [
+      { k: 'titleZh', l: 'fNameZh', hint: 'hintOneName' }, { k: 'titleEn', l: 'fNameEn', hint: 'hintOneName' },
+      { k: 'date', l: 'fDate', type: 'date' }, { k: 'start', l: 'fStart', type: 'time' }, { k: 'end', l: 'fEnd', type: 'time' },
+      { k: 'cityZh', l: 'fCityZh' }, { k: 'cityEn', l: 'fCityEn' },
+      { k: 'address', l: 'fAddress', wide: true },
+      { k: 'transport', l: 'fTransport' }, { k: 'travelTime', l: 'fTravelTime' },
+      { k: 'stay', l: 'fStay' }, { k: 'hours', l: 'fHours' },
+      sel('booking', 'fBooking', BOOK_STATUS, 'bs_'),
+      { k: 'cost', l: 'fCost' }, { k: 'ref', l: 'fRef' },
+      { k: 'mapUrl', l: 'fMapUrl', type: 'url', wide: true, hint: 'urlHint' },
+      { k: 'webUrl', l: 'fWebUrl', type: 'url', wide: true, hint: 'urlHint' },
+      { k: 'notesZh', l: 'fNotesZh', type: 'textarea', wide: true }, { k: 'notesEn', l: 'fNotesEn', type: 'textarea', wide: true },
+      { k: 'alt', l: 'fAlt', type: 'checkbox' }, { k: 'visited', l: 'fVisited', type: 'checkbox' }
+    ],
+    checklist: [
+      { k: 'textZh', l: 'fTextZh', wide: true, hint: 'hintOneName' }, { k: 'textEn', l: 'fTextEn', wide: true, hint: 'hintOneName' },
+      sel('cat', 'fCategory', CHECK_CATS, 'cat_'), sel('priority', 'fPriority', PRIORITIES, 'pr_'),
+      { k: 'due', l: 'fDue', type: 'date' },
+      { k: 'notes', l: 'fNotes', type: 'textarea', wide: true },
+      { k: 'done', l: 'fDone', type: 'checkbox' }
+    ],
+    places: [
+      { k: 'nameZh', l: 'fNameZh', hint: 'hintOneName' }, { k: 'nameEn', l: 'fNameEn', hint: 'hintOneName' },
+      sel('cat', 'fCategory', PLACE_CATS, 'pc_'), { k: 'city', l: 'fCity' },
+      { k: 'address', l: 'fAddress', wide: true },
+      { k: 'hours', l: 'fHours' }, { k: 'phone', l: 'fPhone', type: 'tel' },
+      { k: 'cost', l: 'fPlaceCost' }, { k: 'food', l: 'fFood' },
+      { k: 'tips', l: 'fTips', type: 'textarea', wide: true },
+      { k: 'mapUrl', l: 'fMapUrl', type: 'url', wide: true, hint: 'urlHint' },
+      { k: 'rating', l: 'fRating', type: 'select', opts: [0, 1, 2, 3, 4, 5], rating: true },
+      { k: 'notes', l: 'fMyNotes', type: 'textarea', wide: true },
+      { k: 'want', l: 'fWant', type: 'checkbox' }, { k: 'visited', l: 'fBeen', type: 'checkbox' }
+    ],
+    bookings: [
+      { k: 'title', l: 'fTitle', wide: true, req: true, reqKey: 'errTitleRequired' },
+      sel('type', 'fType', BOOK_TYPES, 'bt_'),
+      { k: 'date', l: 'fDate', type: 'date' }, { k: 'time', l: 'fTime', type: 'time' },
+      { k: 'provider', l: 'fProvider' }, { k: 'ref', l: 'fRef' }, { k: 'contact', l: 'fContact' },
+      { k: 'address', l: 'fAddress', wide: true },
+      { k: 'url', l: 'fUrl', type: 'url', wide: true, hint: 'urlHint' },
+      { k: 'notesZh', l: 'fNotesZh', type: 'textarea', wide: true }, { k: 'notesEn', l: 'fNotesEn', type: 'textarea', wide: true },
+      { k: 'paid', l: 'fPaid', type: 'checkbox' }, { k: 'confirmed', l: 'fConfirmed', type: 'checkbox' }, { k: 'used', l: 'fUsed', type: 'checkbox' }
+    ],
+    expenses: [
+      { k: 'item', l: 'fItem', wide: true, req: true, reqKey: 'errItemRequired' },
+      { k: 'date', l: 'fDate', type: 'date' }, sel('cat', 'fCategory', EXP_CATS, 'ec_'),
+      sel('currency', 'fCurrency', CURRENCIES, 'cur_'),
+      { k: 'amount', l: 'fAmount', type: 'amount', req: true, hint: 'amountHint' },
+      { k: 'city', l: 'fCity' }, { k: 'payer', l: 'fPayer', list: 'payerList' },
+      sel('method', 'fMethod', PAY_METHODS, 'pm_'),
+      { k: 'notes', l: 'fNotes', type: 'textarea', wide: true }
+    ],
+    notes: [
+      { k: 'title', l: 'fTitle', wide: true, req: true, reqKey: 'errTitleRequired' },
+      { k: 'date', l: 'fDate', type: 'date' }, sel('type', 'fType', NOTE_TYPES, 'ntp_'),
+      { k: 'content', l: 'fContent', type: 'textarea', wide: true, rows: 6 },
+      { k: 'tags', l: 'fTags', wide: true },
+      { k: 'important', l: 'fImportant', type: 'checkbox' }
+    ]
+  };
+
+  function optLabel(f, o) {
+    if (f.rating) return o === 0 ? t('rating0') : '★'.repeat(o) + ' ' + o + '/5';
+    return t(f.prefix + o);
+  }
+  function buildField(f, val) {
+    const id = 'f_' + f.k;
+    if (f.type === 'checkbox') {
+      return h('div', { class: 'field check' },
+        h('input', { type: 'checkbox', id: id, checked: val === true }),
+        h('label', { for: id }, t(f.l)));
+    }
+    const label = t(f.l) + (f.req ? ' ' + t('requiredMark') : '');
+    const hintId = f.hint ? id + '_hint' : null;
+    let input;
+    if (f.type === 'textarea') {
+      input = h('textarea', { id: id, rows: String(f.rows || 3) });
+      input.value = (val === undefined || val === null) ? '' : String(val);
+    } else if (f.type === 'select') {
+      input = h('select', { id: id }, f.opts.map(function (o) { return h('option', { value: String(o) }, optLabel(f, o)); }));
+      if (val !== undefined && val !== null && val !== '') input.value = String(val);
+    } else {
+      const type = f.type === 'date' ? 'date' : f.type === 'time' ? 'time' : f.type === 'url' ? 'url' : f.type === 'tel' ? 'tel' : 'text';
+      input = h('input', {
+        type: type, id: id, autocomplete: 'off', list: f.list || null,
+        inputmode: f.type === 'amount' ? 'decimal' : null,
+        value: (val === undefined || val === null) ? '' : String(val)
+      });
+    }
+    if (hintId) input.setAttribute('aria-describedby', hintId);
+    if (f.req) input.setAttribute('aria-required', 'true');
+    return h('div', { class: 'field' + (f.wide ? ' wide' : '') },
+      h('label', { for: id }, label), input,
+      f.hint ? h('span', { class: 'hint', id: hintId }, t(f.hint)) : null);
+  }
+  function defaultsFor(kind) {
+    const today = todayISO();
+    switch (kind) {
+      case 'itinerary': return { date: ui.itinToday ? today : '', booking: 'none' };
+      case 'checklist': return { cat: ui.checkCat !== 'all' ? ui.checkCat : 'before', priority: 'medium' };
+      case 'places': return { cat: ui.placeCat !== 'all' ? ui.placeCat : 'attraction', rating: 0 };
+      case 'bookings': return { type: ui.bookType !== 'all' ? ui.bookType : 'other' };
+      case 'expenses': return { date: today, currency: 'CNY', method: 'alipay', cat: 'food' };
+      case 'notes': return { date: today, type: ui.noteType !== 'all' ? ui.noteType : 'daily' };
+      default: return {};
+    }
+  }
+  function openForm(kind, item) {
+    const ae = document.activeElement;
+    formCtx = {
+      kind: kind,
+      id: (item && kind !== 'trip') ? item.id : null,
+      openerFk: (ae && ae.getAttribute) ? ae.getAttribute('data-fk') : null
+    };
+    const data = item || defaultsFor(kind);
+    const isEdit = kind === 'trip' || !!formCtx.id;
+    $('formTitle').textContent = (isEdit ? t('formEdit') : t('formAdd')) + t('ent_' + kind);
+    $('formCancel').textContent = t('btnCancel');
+    $('formSave').textContent = t('btnSave');
+    const box = $('formFields');
+    clear(box);
+    FORMS[kind].forEach(function (f) { box.appendChild(buildField(f, data[f.k])); });
+    if (kind === 'expenses') {
+      box.appendChild(h('datalist', { id: 'payerList' }, payerNames().map(function (nm) { return h('option', { value: nm }); })));
+    }
+    showErrors([]);
+    showDialog();
+    const first = box.querySelector('input,select,textarea');
+    if (first) first.focus();
+  }
+  function readForm(kind) {
+    const v = {};
+    FORMS[kind].forEach(function (f) {
+      const el = $('f_' + f.k);
+      if (!el) return;
+      v[f.k] = f.type === 'checkbox' ? el.checked : String(el.value || '').trim();
+    });
+    return v;
+  }
+  function validate(kind, v) {
+    const errs = [];
+    FORMS[kind].forEach(function (f) {
+      const val = v[f.k];
+      if (f.type === 'date' && val && !parseISO(val)) errs.push({ key: 'errDate', field: f.k });
+      if (f.type === 'time' && val && !TIME_RE.test(val)) errs.push({ key: 'errTime', field: f.k });
+      if (f.type === 'url' && val && !safeUrl(val)) errs.push({ key: 'errUrl', field: f.k });
+      if (f.req && f.type !== 'amount' && !val) errs.push({ key: f.reqKey || 'errTitleRequired', field: f.k });
+    });
+    if (kind === 'itinerary') {
+      if (!v.titleZh && !v.titleEn) errs.push({ key: 'errNameRequired', field: 'titleZh' });
+      if (v.start && v.end && TIME_RE.test(v.start) && TIME_RE.test(v.end) && v.end < v.start) errs.push({ key: 'errTimeOrder', field: 'end' });
+    } else if (kind === 'checklist') {
+      if (!v.textZh && !v.textEn) errs.push({ key: 'errTextRequired', field: 'textZh' });
+    } else if (kind === 'places') {
+      if (!v.nameZh && !v.nameEn) errs.push({ key: 'errNameRequired', field: 'nameZh' });
+    } else if (kind === 'trip') {
+      if (v.start && v.end && parseISO(v.start) && parseISO(v.end) && v.end < v.start) errs.push({ key: 'errDateOrder', field: 'end' });
+    } else if (kind === 'expenses') {
+      const r = parseAmount(v.amount, false);
+      if (r.error) errs.push({ key: r.error, field: 'amount' });
+      else v.amount = r.value;
+    }
+    return errs;
+  }
+  function showErrors(errs) {
+    const box = $('formErrors');
+    clear(box);
+    $('formFields').querySelectorAll('[aria-invalid]').forEach(function (el) { el.removeAttribute('aria-invalid'); });
+    if (!errs.length) return;
+    const keys = [];
+    errs.forEach(function (e) { if (keys.indexOf(e.key) < 0) keys.push(e.key); });
+    appendKid(box, [h('p', null, both('errFormTitle')), h('ul', null, keys.map(function (k) { return h('li', null, both(k)); }))]);
+    let first = null;
+    errs.forEach(function (e) {
+      const el = $('f_' + e.field);
+      if (el) { el.setAttribute('aria-invalid', 'true'); if (!first) first = el; }
+    });
+    if (first) first.focus();
+  }
+  function showDialog() {
+    const d = $('formDialog');
+    if (typeof d.showModal === 'function') {
+      if (!d.open) d.showModal();
+    } else {
+      d.classList.add('fallback');
+      d.setAttribute('open', '');
+    }
+  }
+  function restoreOpenerFocus() {
+    const fk = formCtx ? formCtx.openerFk : null;
+    formCtx = null;
+    if (!fk) return;
+    const el = document.querySelector('[data-fk="' + cssEsc(fk) + '"]');
+    if (el) el.focus();
+  }
+  function closeDialog() {
+    const d = $('formDialog');
+    if (typeof d.close === 'function' && typeof d.showModal === 'function') {
+      if (d.open) d.close();
+    } else {
+      d.removeAttribute('open');
+      window.setTimeout(restoreOpenerFocus, 0);
+    }
+  }
+  function onFormSubmit(e) {
+    e.preventDefault();
+    if (!formCtx) return;
+    const kind = formCtx.kind;
+    const v = readForm(kind);
+    const errs = validate(kind, v);
+    showErrors(errs);
+    if (errs.length) return;
+    let msg = 'saved';
+    if (kind === 'trip') {
+      state.trip = normTrip(Object.assign({}, state.trip, v));
+    } else {
+      const list = state[kind];
+      if (formCtx.id) {
+        const id = formCtx.id;
+        const idx = list.findIndex(function (x) { return x.id === id; });
+        const merged = normEntity(kind, Object.assign({}, idx >= 0 ? list[idx] : {}, v, { id: id }));
+        if (idx >= 0) list[idx] = merged; else list.push(merged);
+      } else {
+        list.push(normEntity(kind, Object.assign({}, v, { id: uid() })));
+        msg = 'added';
+      }
+    }
+    closeDialog();
+    commit(msg);
+  }
+
+  /* ===================== Backup, import, clear, print ===================== */
+  function exportBackup() {
+    const data = Object.assign({ app: APP_ID, version: 1, exportedAt: new Date().toISOString() }, state);
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const d = new Date();
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'trip-backup-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + pad(d.getHours()) + pad(d.getMinutes()) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    toast(t('exported'));
+  }
+  function onImportFile(e) {
+    const input = e.target;
+    const file = input.files && input.files[0];
+    if (!file) return;
+    if (file.size > MAX_IMPORT_BYTES) { input.value = ''; window.alert(both('errImportSize')); return; }
+    const reader = new FileReader();
+    reader.onerror = function () { input.value = ''; window.alert(both('errImportRead')); };
+    reader.onload = function () {
+      input.value = '';
+      let raw;
+      try {
+        raw = JSON.parse(String(reader.result));
+      } catch (err) {
+        window.alert(both('errImportParse'));
+        return;
+      }
+      const isObj = raw && typeof raw === 'object' && !Array.isArray(raw);
+      const looksRight = isObj && (raw.app === APP_ID || KINDS.some(function (k) { return Array.isArray(raw[k]); }));
+      const badShape = isObj && (KINDS.some(function (k) { return raw[k] !== undefined && !Array.isArray(raw[k]); }) ||
+        (raw.trip !== undefined && (typeof raw.trip !== 'object' || raw.trip === null || Array.isArray(raw.trip))));
+      if (!looksRight || badShape) { window.alert(both('errImportShape')); return; }
+      const next = normalizeState(raw);
+      if (!next) { window.alert(both('errImportShape')); return; }
+      const summary = tf('importSummary', {
+        a: next.itinerary.length, b: next.checklist.length, c: next.places.length,
+        d: next.bookings.length, e: next.expenses.length, f: next.notes.length
+      });
+      if (!window.confirm(summary + '\n\n' + t('confirmImport'))) { toast(t('cancelledAction')); return; }
+      state = next;
+      commit('imported');
+    };
+    reader.readAsText(file);
+  }
+  function clearAll() {
+    if (!window.confirm(t('confirmClear1'))) return;
+    const typed = window.prompt(t('confirmClear2'), '');
+    if (typed === null) { toast(t('cancelledAction')); return; }
+    if (typed.trim() !== 'DELETE') { window.alert(t('clearMismatch')); return; }
+    state = blankState();
+    commit('cleared', 'btn-clear');
+  }
+  function restoreDefault() {
+    if (!window.confirm(t('confirmRestore'))) return;
+    const theme = state.settings.theme;
+    state = seedState();
+    state.settings.theme = theme;
+    commit('restored', 'btn-restore');
+  }
+  function enterPrint() { if (!ui.printMode) { ui.printMode = true; render(); } }
+  function exitPrint() { if (ui.printMode) { ui.printMode = false; render(); } }
+  function doPrint() {
+    enterPrint();
+    window.setTimeout(function () {
+      window.print();
+      window.setTimeout(exitPrint, 1500);
+    }, 50);
+  }
+
+  /* ===================== Header, nav, render ===================== */
+  const ICONS = {
+    overview: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg>',
+    itinerary: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+    checklist: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 12 3 3 5-6"/></svg>',
+    places: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+    bookings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10"/></svg>',
+    expenses: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18"/><circle cx="16.5" cy="15" r="1.2"/></svg>',
+    notes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M6 3h11a2 2 0 0 1 2 2v16H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>'
+  };
+  function buildNav() {
+    const nav = $('mainNav');
+    PAGES.forEach(function (p) {
+      const b = h('button', { type: 'button', class: 'nav-btn', id: 'nav-' + p, 'data-fk': 'nav-' + p, onclick: function () { goPage(p); } });
+      const icon = document.createElement('span');
+      icon.className = 'nav-icon';
+      icon.setAttribute('aria-hidden', 'true');
+      icon.innerHTML = ICONS[p]; // static, trusted SVG markup only
+      b.appendChild(icon);
+      b.appendChild(h('span', { class: 'nav-short' }));
+      b.appendChild(h('span', { class: 'nav-full' }));
+      nav.appendChild(b);
+    });
+  }
+  function renderNav() {
+    $('mainNav').setAttribute('aria-label', t('navLabel'));
+    PAGES.forEach(function (p) {
+      const b = $('nav-' + p);
+      if (!b) return;
+      b.querySelector('.nav-short').textContent = t('navs_' + p);
+      b.querySelector('.nav-full').textContent = t('nav_' + p);
+      b.setAttribute('aria-label', t('nav_' + p));
+      if (p === ui.page) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+  }
+  function renderHeader() {
+    $('skipLink').textContent = t('skip');
+    $('appTitle').textContent = t('appTitle');
+    $('langGroup').setAttribute('aria-label', t('langGroup'));
+    $('langZh').setAttribute('aria-pressed', String(lang === 'zh'));
+    $('langEn').setAttribute('aria-pressed', String(lang === 'en'));
+    const th = $('themeBtn');
+    th.textContent = t('theme_' + state.settings.theme);
+    th.setAttribute('aria-label', t('themeToggle') + ' – ' + t('theme_' + state.settings.theme));
+  }
+  function render() {
+    const ae = document.activeElement;
+    const fk = pendingFocus || ((ae && ae.getAttribute) ? ae.getAttribute('data-fk') : null);
+    pendingFocus = null;
+    const root = document.documentElement;
+    root.lang = langAttr(lang);
+    root.setAttribute('data-theme', state.settings.theme);
+    const tripName = pick(state.trip.nameZh, state.trip.nameEn);
+    document.title = t('appTitle') + (tripName ? ' · ' + tripName : '');
+    renderHeader();
+    renderNav();
+    PAGES.forEach(function (p) {
+      const sec = $('page-' + p);
+      const show = ui.printMode || p === ui.page;
+      sec.hidden = !show;
+      if (show) RENDER[p](sec); else clear(sec);
+    });
+    if (fk) {
+      const target = document.querySelector('[data-fk="' + cssEsc(fk) + '"]');
+      if (target && target !== document.activeElement) {
+        try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); }
+      }
+    }
+  }
+  function goPage(p) {
+    if (PAGES.indexOf(p) < 0) return;
+    if (p === ui.page) { window.scrollTo(0, 0); return; }
+    if (location.hash !== '#' + p) location.hash = p;
+    else onHashChange();
+  }
+  function onHashChange() {
+    const p = (location.hash || '').replace('#', '');
+    if (PAGES.indexOf(p) >= 0 && p !== ui.page) {
+      ui.page = p;
+      render();
+      window.scrollTo(0, 0);
+    }
+  }
+  function setLang(l) {
+    lang = l === 'en' ? 'en' : 'zh';
+    if (storageOK) { try { window.localStorage.setItem(LANG_KEY, lang); } catch (e) { /* ignore */ } }
+    render();
+  }
+  function cycleTheme() {
+    const i = THEMES.indexOf(state.settings.theme);
+    state.settings.theme = THEMES[(i + 1) % THEMES.length];
+    commit(null);
+  }
+
+  /* ===================== Init ===================== */
+  function init() {
+    storageOK = storageAvailable();
+    if (storageOK) {
+      try {
+        const l = window.localStorage.getItem(LANG_KEY);
+        if (l === 'en' || l === 'zh') lang = l;
+      } catch (e) { /* ignore */ }
+    }
+    const loaded = loadState();
+    state = loaded || seedState();
+    if (!loaded) save();
+
+    buildNav();
+    $('langZh').addEventListener('click', function () { setLang('zh'); });
+    $('langEn').addEventListener('click', function () { setLang('en'); });
+    $('themeBtn').addEventListener('click', cycleTheme);
+    $('entityForm').addEventListener('submit', onFormSubmit);
+    $('formCancel').addEventListener('click', closeDialog);
+    const dlg = $('formDialog');
+    dlg.addEventListener('close', restoreOpenerFocus);
+    dlg.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && typeof dlg.showModal !== 'function') closeDialog();
+    });
+    $('importFile').addEventListener('change', onImportFile);
+    window.addEventListener('hashchange', onHashChange);
+    window.addEventListener('beforeprint', enterPrint);
+    window.addEventListener('afterprint', exitPrint);
+    window.addEventListener('storage', function (e) {
+      if (e.key === STORE_KEY && e.newValue) {
+        try {
+          const next = normalizeState(JSON.parse(e.newValue));
+          if (next) { state = next; render(); }
+        } catch (err) { /* ignore */ }
+      }
+    });
+
+    const hp = (location.hash || '').replace('#', '');
+    ui.page = PAGES.indexOf(hp) >= 0 ? hp : 'overview';
+    render();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
